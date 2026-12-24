@@ -63,13 +63,14 @@ SysAI is built on one idea: **the model may suggest, but it never decides.** A w
 flowchart TD
     U[You] --> C["Clients<br/>sysai, sysai-tui, browser"]
     C -->|Unix socket| D["sysaid<br/>root daemon"]
-    D -->|question and live host data| M["llama-server<br/>local 4B model"]
-    M -->|JSON suggestion| D
-    D --> G{"Guard<br/>fixed rules"}
-    G -->|blocked| X[Refused with a reason]
-    G -->|read-only| A[Your approval]
-    G -->|change| S["Approval, snapshot,<br/>run, undo available"]
     W["sysai-watchd"] -->|incidents| D
+    D --> G{"Guard<br/>fixed rules"}
+    D <-->|"live host data in,<br/>JSON suggestion out"| M["llama-server<br/>local 4B model"]
+    G -->|change| S["Approval, snapshot,<br/>run, undo available"]
+    G -->|read-only| A["Approval, run"]
+    G -->|blocked| X["Refused<br/>with a reason"]
+    M ~~~ E[" "]
+    style E fill:none,stroke:none
 ```
 
 1. You ask a question with the `sysai` command, the terminal dashboard or the browser page.
