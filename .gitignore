@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.log
+*.tar.gz
+*.gguf
+*.deb
+*.iso
+dist/
+build/
+training/checkpoints/
+training/logs/
+models/GGUF_MANIFEST.json
+llama.cpp/

@@ -1,0 +1,20 @@
+[Unit]
+Description=SysAI offline daemon
+Wants=sysai-llama.service sysai-watchd.service
+After=sysai-llama.service
+
+# Approved changes run from this unit as root. Sandboxing /etc, /usr, /home or /tmp
+# here would break them, so the guard is the security boundary.
+[Service]
+ExecStart=/usr/lib/sysai/sysaid
+ExecStopPost=/usr/bin/rm -f /run/sysai.sock
+StateDirectory=sysai
+StateDirectoryMode=0700
+RuntimeDirectory=sysai
+RuntimeDirectoryMode=0711
+Restart=on-failure
+TimeoutStopSec=610
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target

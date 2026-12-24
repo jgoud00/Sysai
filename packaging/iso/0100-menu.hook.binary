@@ -1,0 +1,9 @@
+#!/bin/sh
+# Boot without waiting for a key.
+set -e
+if [ -f isolinux/isolinux.cfg ]; then
+    sed -i 's/^timeout .*/timeout 50/' isolinux/isolinux.cfg
+fi
+if [ -f boot/grub/config.cfg ]; then
+    printf '\nset default=0\nset timeout=5\n' >> boot/grub/config.cfg
+fi

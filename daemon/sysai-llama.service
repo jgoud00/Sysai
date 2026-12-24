@@ -1,0 +1,20 @@
+[Unit]
+Description=SysAI local model server
+ConditionPathExists=/usr/share/sysai/models/sysai-Q4_K_M.gguf
+
+# Only root can enter the runtime directory, so only sysaid reaches the model.
+[Service]
+ExecStart=/usr/lib/sysai/llama/llama-server -m /usr/share/sysai/models/sysai-Q4_K_M.gguf --host /run/sysai-llama/llama.sock -c 4096 -np 1 --offline --no-webui --no-slots
+DynamicUser=yes
+RuntimeDirectory=sysai-llama
+RuntimeDirectoryMode=0700
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

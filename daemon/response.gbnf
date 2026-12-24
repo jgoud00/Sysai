@@ -1,0 +1,11 @@
+root ::= "{" ws "\"diagnosis\"" sep string comma "\"command\"" sep string comma "\"flags_explained\"" sep flags comma "\"risk_level\"" sep risk comma "\"needs_followup_check\"" sep string ws "}"
+risk ::= "\"READ_ONLY\"" comma "\"rollback_command\"" sep "\"NONE\"" | ("\"MUTATING\"" | "\"DESTRUCTIVE\"") comma "\"rollback_command\"" sep undo
+undo ::= "\"" [a-z/] char* "\""
+flags ::= "{" ws (pair (comma pair)*)? ws "}"
+pair ::= string sep string
+string ::= "\"" char+ "\""
+char ::= [^"\\\x00-\x1F] | "\\" (["\\/bfnrt] | "u" hex hex hex hex)
+hex ::= [a-fA-F0-9]
+sep ::= ws ":" ws
+comma ::= ws "," ws
+ws ::= [ \t\n\r]*

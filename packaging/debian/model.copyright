@@ -1,0 +1,9 @@
+Source: https://huggingface.co/srikarxyz/sysai
+Revision: 89f08a77e69c0a76cef60920ee2f8f44f6eefb94
+
+Fine-tuned from Qwen/Qwen3.5-4B (https://huggingface.co/Qwen/Qwen3.5-4B),
+Apache License 2.0. On Debian the license text is in
+/usr/share/common-licenses/Apache-2.0. The weights were modified by LoRA
+fine-tuning, merging and quantization.
+
+Training data credits are in NOTICE.md.

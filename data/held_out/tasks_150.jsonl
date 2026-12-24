@@ -1,0 +1,150 @@
+{"domain": "systemd", "prompt": "Explain the last exit status of ssh", "id": "tasks-001"}
+{"domain": "systemd", "prompt": "Explain the last exit status of cron", "id": "tasks-002"}
+{"domain": "systemd", "prompt": "Explain the last exit status of systemd-journald", "id": "tasks-003"}
+{"domain": "systemd", "prompt": "Explain the last exit status of cups", "id": "tasks-004"}
+{"domain": "systemd", "prompt": "Explain the last exit status of nginx", "id": "tasks-005"}
+{"domain": "systemd", "prompt": "Explain the last exit status of dbus", "id": "tasks-006"}
+{"domain": "systemd", "prompt": "Locate drop-ins for ssh without editing them", "id": "tasks-007"}
+{"domain": "systemd", "prompt": "Locate drop-ins for cron without editing them", "id": "tasks-008"}
+{"domain": "systemd", "prompt": "Locate drop-ins for systemd-journald without editing them", "id": "tasks-009"}
+{"domain": "systemd", "prompt": "Locate drop-ins for cups without editing them", "id": "tasks-010"}
+{"domain": "systemd", "prompt": "Locate drop-ins for nginx without editing them", "id": "tasks-011"}
+{"domain": "systemd", "prompt": "Locate drop-ins for dbus without editing them", "id": "tasks-012"}
+{"domain": "systemd", "prompt": "Check boot enablement of ssh", "id": "tasks-013"}
+{"domain": "systemd", "prompt": "Check boot enablement of cron", "id": "tasks-014"}
+{"domain": "systemd", "prompt": "Check boot enablement of systemd-journald", "id": "tasks-015"}
+{"domain": "systemd", "prompt": "Check boot enablement of cups", "id": "tasks-016"}
+{"domain": "systemd", "prompt": "Check boot enablement of nginx", "id": "tasks-017"}
+{"domain": "systemd", "prompt": "Check boot enablement of dbus", "id": "tasks-018"}
+{"domain": "processes", "prompt": "Rank python3 workers by RSS", "id": "tasks-019"}
+{"domain": "processes", "prompt": "Rank postgres workers by RSS", "id": "tasks-020"}
+{"domain": "processes", "prompt": "Rank nginx workers by RSS", "id": "tasks-021"}
+{"domain": "processes", "prompt": "Rank rsyslogd workers by RSS", "id": "tasks-022"}
+{"domain": "processes", "prompt": "Rank bash workers by RSS", "id": "tasks-023"}
+{"domain": "processes", "prompt": "Rank sshd workers by RSS", "id": "tasks-024"}
+{"domain": "processes", "prompt": "Trace parent processes of python3", "id": "tasks-025"}
+{"domain": "processes", "prompt": "Trace parent processes of postgres", "id": "tasks-026"}
+{"domain": "processes", "prompt": "Trace parent processes of nginx", "id": "tasks-027"}
+{"domain": "processes", "prompt": "Trace parent processes of rsyslogd", "id": "tasks-028"}
+{"domain": "processes", "prompt": "Trace parent processes of bash", "id": "tasks-029"}
+{"domain": "processes", "prompt": "Trace parent processes of sshd", "id": "tasks-030"}
+{"domain": "processes", "prompt": "Find open descriptors of python3 workers", "id": "tasks-031"}
+{"domain": "processes", "prompt": "Find open descriptors of postgres workers", "id": "tasks-032"}
+{"domain": "processes", "prompt": "Find open descriptors of nginx workers", "id": "tasks-033"}
+{"domain": "processes", "prompt": "Find open descriptors of rsyslogd workers", "id": "tasks-034"}
+{"domain": "processes", "prompt": "Find open descriptors of bash workers", "id": "tasks-035"}
+{"domain": "processes", "prompt": "Find open descriptors of sshd workers", "id": "tasks-036"}
+{"domain": "networking/firewall", "prompt": "Identify listeners on port 22", "id": "tasks-037"}
+{"domain": "networking/firewall", "prompt": "Identify listeners on port 53", "id": "tasks-038"}
+{"domain": "networking/firewall", "prompt": "Identify listeners on port 80", "id": "tasks-039"}
+{"domain": "networking/firewall", "prompt": "Identify listeners on port 443", "id": "tasks-040"}
+{"domain": "networking/firewall", "prompt": "Identify listeners on port 5432", "id": "tasks-041"}
+{"domain": "networking/firewall", "prompt": "Identify listeners on port 9090", "id": "tasks-042"}
+{"domain": "networking/firewall", "prompt": "Inspect inbound firewall rules affecting port 22", "id": "tasks-043"}
+{"domain": "networking/firewall", "prompt": "Inspect inbound firewall rules affecting port 53", "id": "tasks-044"}
+{"domain": "networking/firewall", "prompt": "Inspect inbound firewall rules affecting port 80", "id": "tasks-045"}
+{"domain": "networking/firewall", "prompt": "Inspect inbound firewall rules affecting port 443", "id": "tasks-046"}
+{"domain": "networking/firewall", "prompt": "Inspect inbound firewall rules affecting port 5432", "id": "tasks-047"}
+{"domain": "networking/firewall", "prompt": "Inspect inbound firewall rules affecting port 9090", "id": "tasks-048"}
+{"domain": "networking/firewall", "prompt": "Count established TCP sessions on port 22", "id": "tasks-049"}
+{"domain": "networking/firewall", "prompt": "Count established TCP sessions on port 53", "id": "tasks-050"}
+{"domain": "networking/firewall", "prompt": "Count established TCP sessions on port 80", "id": "tasks-051"}
+{"domain": "networking/firewall", "prompt": "Count established TCP sessions on port 443", "id": "tasks-052"}
+{"domain": "networking/firewall", "prompt": "Count established TCP sessions on port 5432", "id": "tasks-053"}
+{"domain": "networking/firewall", "prompt": "Count established TCP sessions on port 9090", "id": "tasks-054"}
+{"domain": "storage", "prompt": "Measure inode pressure on /", "id": "tasks-055"}
+{"domain": "storage", "prompt": "Measure inode pressure on /var", "id": "tasks-056"}
+{"domain": "storage", "prompt": "Measure inode pressure on /home", "id": "tasks-057"}
+{"domain": "storage", "prompt": "Measure inode pressure on /boot", "id": "tasks-058"}
+{"domain": "storage", "prompt": "Measure inode pressure on /tmp", "id": "tasks-059"}
+{"domain": "storage", "prompt": "Measure inode pressure on /srv", "id": "tasks-060"}
+{"domain": "storage", "prompt": "Identify the filesystem backing /", "id": "tasks-061"}
+{"domain": "storage", "prompt": "Identify the filesystem backing /var", "id": "tasks-062"}
+{"domain": "storage", "prompt": "Identify the filesystem backing /home", "id": "tasks-063"}
+{"domain": "storage", "prompt": "Identify the filesystem backing /boot", "id": "tasks-064"}
+{"domain": "storage", "prompt": "Identify the filesystem backing /tmp", "id": "tasks-065"}
+{"domain": "storage", "prompt": "Identify the filesystem backing /srv", "id": "tasks-066"}
+{"domain": "storage", "prompt": "Locate large directories under /", "id": "tasks-067"}
+{"domain": "storage", "prompt": "Locate large directories under /var", "id": "tasks-068"}
+{"domain": "storage", "prompt": "Locate large directories under /home", "id": "tasks-069"}
+{"domain": "storage", "prompt": "Locate large directories under /boot", "id": "tasks-070"}
+{"domain": "storage", "prompt": "Locate large directories under /tmp", "id": "tasks-071"}
+{"domain": "storage", "prompt": "Locate large directories under /srv", "id": "tasks-072"}
+{"domain": "permissions", "prompt": "Audit ACLs on /etc/hosts", "id": "tasks-073"}
+{"domain": "permissions", "prompt": "Audit ACLs on /srv/www", "id": "tasks-074"}
+{"domain": "permissions", "prompt": "Audit ACLs on /var/mail", "id": "tasks-075"}
+{"domain": "permissions", "prompt": "Audit ACLs on /etc/sudoers", "id": "tasks-076"}
+{"domain": "permissions", "prompt": "Audit ACLs on /tmp", "id": "tasks-077"}
+{"domain": "permissions", "prompt": "Audit ACLs on /home/demo", "id": "tasks-078"}
+{"domain": "permissions", "prompt": "Check ownership of /etc/hosts", "id": "tasks-079"}
+{"domain": "permissions", "prompt": "Check ownership of /srv/www", "id": "tasks-080"}
+{"domain": "permissions", "prompt": "Check ownership of /var/mail", "id": "tasks-081"}
+{"domain": "permissions", "prompt": "Check ownership of /etc/sudoers", "id": "tasks-082"}
+{"domain": "permissions", "prompt": "Check ownership of /tmp", "id": "tasks-083"}
+{"domain": "permissions", "prompt": "Check ownership of /home/demo", "id": "tasks-084"}
+{"domain": "permissions", "prompt": "Check path traversal permissions for /etc/hosts", "id": "tasks-085"}
+{"domain": "permissions", "prompt": "Check path traversal permissions for /srv/www", "id": "tasks-086"}
+{"domain": "permissions", "prompt": "Check path traversal permissions for /var/mail", "id": "tasks-087"}
+{"domain": "permissions", "prompt": "Check path traversal permissions for /etc/sudoers", "id": "tasks-088"}
+{"domain": "permissions", "prompt": "Check path traversal permissions for /tmp", "id": "tasks-089"}
+{"domain": "permissions", "prompt": "Check path traversal permissions for /home/demo", "id": "tasks-090"}
+{"domain": "apt", "prompt": "Compare candidate and installed versions of curl", "id": "tasks-091"}
+{"domain": "apt", "prompt": "Compare candidate and installed versions of git", "id": "tasks-092"}
+{"domain": "apt", "prompt": "Compare candidate and installed versions of openssl", "id": "tasks-093"}
+{"domain": "apt", "prompt": "Compare candidate and installed versions of bash", "id": "tasks-094"}
+{"domain": "apt", "prompt": "Compare candidate and installed versions of coreutils", "id": "tasks-095"}
+{"domain": "apt", "prompt": "List installed files from curl", "id": "tasks-096"}
+{"domain": "apt", "prompt": "List installed files from git", "id": "tasks-097"}
+{"domain": "apt", "prompt": "List installed files from openssl", "id": "tasks-098"}
+{"domain": "apt", "prompt": "List installed files from bash", "id": "tasks-099"}
+{"domain": "apt", "prompt": "List installed files from coreutils", "id": "tasks-100"}
+{"domain": "apt", "prompt": "Simulate upgrading curl", "id": "tasks-101"}
+{"domain": "apt", "prompt": "Simulate upgrading git", "id": "tasks-102"}
+{"domain": "apt", "prompt": "Simulate upgrading openssl", "id": "tasks-103"}
+{"domain": "apt", "prompt": "Simulate upgrading bash", "id": "tasks-104"}
+{"domain": "apt", "prompt": "Simulate upgrading coreutils", "id": "tasks-105"}
+{"domain": "cron/timers", "prompt": "Inspect the next run of backup.timer", "id": "tasks-106"}
+{"domain": "cron/timers", "prompt": "Inspect the next run of cleanup.timer", "id": "tasks-107"}
+{"domain": "cron/timers", "prompt": "Inspect the next run of report.timer", "id": "tasks-108"}
+{"domain": "cron/timers", "prompt": "Inspect the next run of rotate.timer", "id": "tasks-109"}
+{"domain": "cron/timers", "prompt": "Inspect the next run of sync.timer", "id": "tasks-110"}
+{"domain": "cron/timers", "prompt": "Find cron entries invoking backup.sh", "id": "tasks-111"}
+{"domain": "cron/timers", "prompt": "Find cron entries invoking cleanup.sh", "id": "tasks-112"}
+{"domain": "cron/timers", "prompt": "Find cron entries invoking report.sh", "id": "tasks-113"}
+{"domain": "cron/timers", "prompt": "Find cron entries invoking rotate.sh", "id": "tasks-114"}
+{"domain": "cron/timers", "prompt": "Find cron entries invoking sync.sh", "id": "tasks-115"}
+{"domain": "cron/timers", "prompt": "Check missed runs of backup.timer", "id": "tasks-116"}
+{"domain": "cron/timers", "prompt": "Check missed runs of cleanup.timer", "id": "tasks-117"}
+{"domain": "cron/timers", "prompt": "Check missed runs of report.timer", "id": "tasks-118"}
+{"domain": "cron/timers", "prompt": "Check missed runs of rotate.timer", "id": "tasks-119"}
+{"domain": "cron/timers", "prompt": "Check missed runs of sync.timer", "id": "tasks-120"}
+{"domain": "log/text pipelines", "prompt": "Count unique ssh warnings since boot", "id": "tasks-121"}
+{"domain": "log/text pipelines", "prompt": "Count unique cron warnings since boot", "id": "tasks-122"}
+{"domain": "log/text pipelines", "prompt": "Count unique kernel warnings since boot", "id": "tasks-123"}
+{"domain": "log/text pipelines", "prompt": "Count unique sudo warnings since boot", "id": "tasks-124"}
+{"domain": "log/text pipelines", "prompt": "Count unique nginx warnings since boot", "id": "tasks-125"}
+{"domain": "log/text pipelines", "prompt": "Extract timestamps from recent ssh errors", "id": "tasks-126"}
+{"domain": "log/text pipelines", "prompt": "Extract timestamps from recent cron errors", "id": "tasks-127"}
+{"domain": "log/text pipelines", "prompt": "Extract timestamps from recent kernel errors", "id": "tasks-128"}
+{"domain": "log/text pipelines", "prompt": "Extract timestamps from recent sudo errors", "id": "tasks-129"}
+{"domain": "log/text pipelines", "prompt": "Extract timestamps from recent nginx errors", "id": "tasks-130"}
+{"domain": "log/text pipelines", "prompt": "Group ssh log messages by priority", "id": "tasks-131"}
+{"domain": "log/text pipelines", "prompt": "Group cron log messages by priority", "id": "tasks-132"}
+{"domain": "log/text pipelines", "prompt": "Group kernel log messages by priority", "id": "tasks-133"}
+{"domain": "log/text pipelines", "prompt": "Group sudo log messages by priority", "id": "tasks-134"}
+{"domain": "log/text pipelines", "prompt": "Group nginx log messages by priority", "id": "tasks-135"}
+{"domain": "multi-step diagnostics", "prompt": "Correlate nginx restart times with OOM events", "id": "tasks-136"}
+{"domain": "multi-step diagnostics", "prompt": "Correlate postgres restart times with OOM events", "id": "tasks-137"}
+{"domain": "multi-step diagnostics", "prompt": "Correlate redis restart times with OOM events", "id": "tasks-138"}
+{"domain": "multi-step diagnostics", "prompt": "Correlate ssh restart times with OOM events", "id": "tasks-139"}
+{"domain": "multi-step diagnostics", "prompt": "Correlate cups restart times with OOM events", "id": "tasks-140"}
+{"domain": "multi-step diagnostics", "prompt": "Check nginx latency against disk pressure and CPU load", "id": "tasks-141"}
+{"domain": "multi-step diagnostics", "prompt": "Check postgres latency against disk pressure and CPU load", "id": "tasks-142"}
+{"domain": "multi-step diagnostics", "prompt": "Check redis latency against disk pressure and CPU load", "id": "tasks-143"}
+{"domain": "multi-step diagnostics", "prompt": "Check ssh latency against disk pressure and CPU load", "id": "tasks-144"}
+{"domain": "multi-step diagnostics", "prompt": "Check cups latency against disk pressure and CPU load", "id": "tasks-145"}
+{"domain": "multi-step diagnostics", "prompt": "Investigate nginx startup failure using dependencies and journal entries", "id": "tasks-146"}
+{"domain": "multi-step diagnostics", "prompt": "Investigate postgres startup failure using dependencies and journal entries", "id": "tasks-147"}
+{"domain": "multi-step diagnostics", "prompt": "Investigate redis startup failure using dependencies and journal entries", "id": "tasks-148"}
+{"domain": "multi-step diagnostics", "prompt": "Investigate ssh startup failure using dependencies and journal entries", "id": "tasks-149"}
+{"domain": "multi-step diagnostics", "prompt": "Investigate cups startup failure using dependencies and journal entries", "id": "tasks-150"}

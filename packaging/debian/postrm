@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+units="sysai-llama.service sysai-watchd.service sysai.service"
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+fi
+if [ "$1" = purge ]; then
+    if [ -x /usr/bin/deb-systemd-helper ]; then
+        for unit in $units; do
+            deb-systemd-helper purge "$unit" >/dev/null || true
+        done
+    fi
+    rm -rf /var/lib/sysai
+fi

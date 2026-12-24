@@ -1,0 +1,19 @@
+[Unit]
+Description=SysAI incident watcher
+
+[Service]
+ExecStart=/usr/lib/sysai/sysai-watchd
+# D-Bus must resolve this account, so a dynamic user is not enough.
+User=sysai-watchd
+PrivateTmp=yes
+SupplementaryGroups=systemd-journal
+RuntimeDirectory=sysai-watchd
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

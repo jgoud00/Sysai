@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "threshold": 0.85,
+  "held_out": 230,
+  "sft": 9667,
+  "sft_risks": {
+    "READ_ONLY": 6248,
+    "MUTATING": 2619,
+    "DESTRUCTIVE": 800
+  },
+  "sft_risk_percent": {
+    "READ_ONLY": 64.63,
+    "MUTATING": 27.09,
+    "DESTRUCTIVE": 8.28
+  },
+  "sft_domains": {
+    "storage": 4005,
+    "processes": 873,
+    "permissions": 837,
+    "multi-step diagnostics": 411,
+    "log/text pipelines": 930,
+    "networking/firewall": 1057,
+    "systemd": 1012,
+    "apt": 240,
+    "cron/timers": 302
+  },
+  "dpo": 2210,
+  "candidates": 11948,
+  "upstream_screen": {
+    "input": 41479,
+    "unknown flag": 671,
+    "unmapped tool or effect": 22618,
+    "compound shell": 763,
+    "dynamic or malformed input": 8713,
+    "unverified nested command": 3087,
+    "unverified git operation": 658,
+    "quoting": 120,
+    "unverified network operation": 50,
+    "possible state change": 70,
+    "possible clock change": 1,
+    "sensitive or unbounded input": 27,
+    "ambiguous find actions": 83,
+    "ambiguous destination state": 17,
+    "unverified subcommand": 20,
+    "unverified package change": 19,
+    "empty stage": 2,
+    "numeric option": 40,
+    "negative example": 2,
+    "unverified package or cron change": 22,
+    "ambiguous pipeline flags": 44,
+    "unbounded output": 14
+  },
+  "removed_duplicates": 70,
+  "removed_overlap": 1,
+  "sha256": {
+    "sft.jsonl": "91e63889d7d0c4b439a575aba65fbb23631ba78c4957a2f2dece8ff318e6e59d",
+    "dpo.jsonl": "8568389320bed67c72adb3e15b5c70524ff128942e4ea4ba8cd95169b8b39c87"
+  },
+  "sources": {
+    "westenfelder/NL2SH-ALFA": 4059,
+    "aelhalili/bash-commands-dataset": 308,
+    "stderr": 1000,
+    "watch": 1000,
+    "transaction": 2500,
+    "blocked": 800,
+    "preference": 2210
+  },
+  "domains": {
+    "storage": 4205,
+    "processes": 873,
+    "permissions": 1337,
+    "multi-step diagnostics": 411,
+    "log/text pipelines": 1680,
+    "networking/firewall": 1267,
+    "systemd": 1312,
+    "apt": 390,
+    "cron/timers": 402
+  },
+  "risks": {
+    "READ_ONLY": 9468,
+    "MUTATING": 3819,
+    "DESTRUCTIVE": 800
+  },
+  "unique_bash_checks": 14645,
+  "schema_valid_records": 11877,
+  "max_cosine": 0.8222411274909973,
+  "overlaps": 0,
+  "held_out_manifest_sha256": "399f6f5eff059243a3a271783b39a065abd52cb8584848a8239d57d9242caede",
+  "schema_valid_responses": 14087,
+  "bash_syntax_percent": 100
+}

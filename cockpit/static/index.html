@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>SysAI · Operator console</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:#293844;--muted:#9daebe;--green:#6de4b9;--amber:#ffc16b;--red:#ff848b}
+body{margin:auto;max-width:1120px;padding:4vw 3vw;background:#0a1016;color:#edf4fa;font:16px/1.5 system-ui,sans-serif}
+header,form,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:26px}
+h1,h2,p{margin:0}
+h1{font-size:24px;letter-spacing:-1px}
+h1 span{color:var(--green)}
+h2,small,label{font:600 12px/1.6 monospace;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)}
+h2{margin-bottom:16px}
+header small{margin-right:auto}
+section,dialog{border:1px solid var(--line);background:#101923;border-radius:12px;padding:22px;min-width:0}
+main,.stats{display:grid;gap:16px}
+main{grid-template-columns:3fr 2fr}
+.stats{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.stats div+div{padding-left:20px;border-left:1px solid var(--line)}
+strong{display:block;font:600 clamp(18px,2vw,26px)/1.6 monospace}
+input,button,pre{font:inherit;border:1px solid #394957;border-radius:7px;padding:10px 14px}
+input,pre{background:#090f15;color:inherit;min-width:0}
+input{flex:1;min-width:12ch}
+button{cursor:pointer;color:inherit;background:#1c2a37;font-weight:600}
+button.primary{background:var(--green);color:#071610;border-color:transparent}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover{filter:brightness(1.2)}
+:focus-visible{outline:2px solid #89d9ff;outline-offset:3px}
+pre,output,#flags,.record,#status{font:14px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+p,output{display:block;margin:12px 0;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.record{padding:12px 0;border-bottom:1px solid var(--line)}
+.READ_ONLY,#status{color:var(--green)}
+.MUTATING,#alerts{color:var(--amber)}
+.DESTRUCTIVE,#status.down{color:var(--red);background:#361b24;padding:8px}
+dialog{width:min(92vw,560px);color:inherit}
+dialog::backdrop{background:#03080dcc}
+@media(max-width:760px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats div+div{border:none;padding:0}}
+</style>
+<header><h1><span>›_</span> SysAI</h1><small>Operator console</small><div id="status" role="status">Connecting…</div><button id="refresh">Refresh</button></header>
+<section class="stats" aria-label="Live telemetry">
+<div><small>Host CPU</small><strong id="cpu">—</strong></div>
+<div><small>Memory</small><strong id="ram">—</strong></div>
+<div><small>Disk</small><strong id="disk">—</strong></div>
+<div><small>Load · 1/5/15m</small><strong id="load">—</strong></div>
+</section>
+<main>
+<section>
+<h2><label for="prompt">SysAdmin console</label></h2>
+<form id="ask"><input id="prompt" required maxlength="8192" autocomplete="off" placeholder="Check disk usage"><button class="primary" id="send">Ask ↵</button></form>
+<p id="diagnosis">Describe a task to review the proposed command.</p>
+<hr>
+<h2>Safety gate</h2>
+<b id="risk" role="status">Awaiting proposal</b>
+<div id="card" hidden>
+<pre id="command"></pre><div id="flags"></div>
+<small>Rollback command</small><pre id="rollback"></pre>
+<p id="check"></p>
+<button id="run" class="primary" disabled>Run</button>
+</div>
+<output id="result"></output>
+</section>
+<section>
+<h2>sysai-watchd · Alerts</h2><div id="alerts"></div>
+<hr>
+<h2>Rollback history</h2>
+<button id="undo" disabled>Undo latest change</button>
+<div id="history"></div>
+</section>
+</main>
+<dialog id="gate" aria-labelledby="title">
+<h2 class="MUTATING" id="title">Confirm system change</h2>
+<small>Command</small><pre id="exact"></pre>
+<small>Rollback command</small><pre id="reverse"></pre>
+<div class="row"><button id="reject" autofocus>Reject</button><button id="approve">Approve</button></div>
+<output id="warning"></output>
+</dialog>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const put=(id,value)=>el(id).textContent=value
+let pending=null, latest=null, busy=false, online=false, revision=0
+async function api(path,method='GET',body){
+  const response=await fetch('/api/'+path,{method,cache:'no-store',redirect:'error',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(method==='GET'?8000:660000)})
+  if(!response.ok){
+    const detail=await response.json().then(b=>b.detail,()=>null)
+    throw Error(typeof detail==='string'?detail:'HTTP '+response.status+' · '+response.statusText)
+  }
+  return response.json()
+}
+function controls(){
+  for(const id of ['send','run','approve','reject','undo']) el(id).disabled=busy||!online
+  el('run').disabled ||= !pending
+  el('undo').disabled ||= !latest
+  put('warning',online?'':'Offline · waiting for sysaid')
+}
+function records(id,items,format,empty){
+  el(id).replaceChildren(...items.map(item=>{
+    const row=document.createElement('div')
+    row.className='record'
+    row.textContent=format(item)
+    return row
+  }))
+  if(!items.length) put(id,empty)
+}
+async function refresh(){
+  const current=++revision
+  try{
+    const [h,t,alerts,list]=await Promise.all(['health','telemetry','incidents','snapshots'].map(path=>api(path)))
+    if(current!==revision)return
+    put('status',(h.mock?'MOCK':'LIVE')+' · sysaid '+h.status+' · sysai-watchd '+h.watchd)
+    for(const key of ['cpu','ram','disk'])put(key,t[key+'_percent']+'%')
+    put('load',t.load.join(' '))
+    records('alerts',alerts,a=>a.unit+'\n'+a.alert,'No active alerts')
+    records('history',list,s=>new Date(s.timestamp).toLocaleString()+' · '+(s.restored?'Restored':'Available')+'\n'+s.etc_snapshot+'  '+s.unit_snapshot,'No snapshots yet')
+    latest=list.find(s=>!s.restored)
+    online=true
+  }catch{
+    if(current!==revision)return
+    online=false
+    put('status','Offline · data stale · retrying')
+  }
+  el('status').classList.toggle('down',!online)
+  controls()
+}
+async function perform(task){
+  if(busy||!online)return
+  busy=true
+  controls()
+  put('result','Working…')
+  try{await task()}catch(error){put('result',error.message+' · Check state before retrying.')}
+  finally{busy=false;controls();refresh()}
+}
+el('ask').onsubmit=event=>{
+  event.preventDefault()
+  const prompt=el('prompt').value.trim()
+  if(!prompt)return
+  perform(async()=>{
+    pending=null
+    el('card').hidden=true
+    put('risk','Awaiting proposal')
+    put('diagnosis','')
+    const p=await api('query','POST',{prompt})
+    const a=p.response
+    const levels=['READ_ONLY','MUTATING','DESTRUCTIVE']
+    const ranks=[p.effective_risk,a.risk_level].map(r=>levels.indexOf(r))
+    const risk=ranks.includes(-1)?'DESTRUCTIVE':levels[Math.max(...ranks)]
+    put('diagnosis',a.diagnosis)
+    put('command',a.command)
+    put('flags',Object.entries(a.flags_explained).map(([k,v])=>k+'  '+v).join('\n'))
+    put('rollback',a.rollback_command)
+    put('check',a.needs_followup_check)
+    el('risk').className=risk
+    put('risk',risk==='DESTRUCTIVE'?'DESTRUCTIVE · Blocked by policy. '+(p.reason||'Execution prohibited.'):risk)
+    put('run',risk==='READ_ONLY'?'Run':risk==='MUTATING'?'Review change':'Approval disabled')
+    el('card').hidden=false
+    put('result','')
+    if(risk!=='DESTRUCTIVE') pending={id:encodeURIComponent(p.id),risk}
+  })
+}
+function decide(action){
+  if(!pending)return
+  const path='actions/'+pending.id+'/'+action
+  perform(async()=>{
+    pending=null
+    el('gate').close()
+    const d=await api(path,'POST')
+    put('result',d.status+'  '+(d.output||''))
+  })
+}
+el('run').onclick=()=>{
+  if(!pending)return
+  if(pending.risk==='READ_ONLY')return decide('approve')
+  put('exact',el('command').textContent)
+  put('reverse',el('rollback').textContent)
+  el('gate').showModal()
+}
+el('approve').onclick=()=>decide('approve')
+el('reject').onclick=()=>decide('reject')
+el('undo').onclick=()=>perform(async()=>{
+  const id=encodeURIComponent(latest.id)
+  latest=null
+  const d=await api('rollback/'+id,'POST')
+  put('result',d.status+'  '+(d.output||''))
+})
+el('refresh').onclick=refresh
+refresh()
+setInterval(()=>{if(!document.hidden&&!busy)refresh()},5000)
+</script>
+</html>

@@ -1,0 +1,525 @@
+openapi: 3.1.0
+info:
+  title: SysAI Cockpit mock
+  version: 1.1.0
+paths:
+  /:
+    get:
+      summary: Cockpit
+      operationId: cockpit__get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            text/html:
+              schema:
+                type: string
+  /api/snapshots:
+    get:
+      summary: History
+      description: Newest first. Snapshot IDs are the approved action IDs.
+      operationId: history_api_snapshots_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RollbackRecord'
+                type: array
+                title: Response History Api Snapshots Get
+  /api/health:
+    get:
+      summary: Health
+      operationId: health_api_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /api/telemetry:
+    get:
+      summary: Telemetry
+      operationId: telemetry_api_telemetry_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Telemetry'
+  /api/incidents:
+    get:
+      summary: Incidents
+      operationId: incidents_api_incidents_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Incident'
+                type: array
+                title: Response Incidents Api Incidents Get
+  /api/metrics:
+    get:
+      summary: Metrics
+      operationId: metrics_api_metrics_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Metrics'
+  /api/query:
+    post:
+      summary: Query
+      operationId: query_api_query_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Query'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proposal'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/actions/{id}/approve:
+    post:
+      summary: Approve
+      operationId: approve_api_actions__id__approve_post
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+        '403':
+          description: Blocked
+        '404':
+          description: Unknown action
+        '409':
+          description: Invalid transition
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/actions/{id}/reject:
+    post:
+      summary: Reject
+      operationId: reject_api_actions__id__reject_post
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+        '403':
+          description: Blocked
+        '404':
+          description: Unknown action
+        '409':
+          description: Invalid transition
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/rollback/{id}:
+    post:
+      summary: Rollback
+      operationId: rollback_api_rollback__id__post
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+        '403':
+          description: Blocked
+        '404':
+          description: Unknown action
+        '409':
+          description: Invalid transition
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    Decision:
+      properties:
+        id:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Id
+        status:
+          type: string
+          enum:
+          - approved
+          - rejected
+          - rolled_back
+          title: Status
+        output:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Output
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - status
+      title: Decision
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    Health:
+      properties:
+        status:
+          type: string
+          const: ok
+          title: Status
+        mock:
+          type: boolean
+          title: Mock
+        watchd:
+          type: string
+          enum:
+          - up
+          - down
+          - unknown
+          title: Watchd
+          default: unknown
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - mock
+      title: Health
+    Incident:
+      properties:
+        id:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Id
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+        unit:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Unit
+        alert:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Alert
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - timestamp
+      - unit
+      - alert
+      title: Incident
+    Metrics:
+      properties:
+        tokens_per_second:
+          type: number
+          minimum: 0.0
+          title: Tokens Per Second
+        p50_ms:
+          type: number
+          minimum: 0.0
+          title: P50 Ms
+        p95_ms:
+          type: number
+          minimum: 0.0
+          title: P95 Ms
+        ram_mib:
+          type: integer
+          minimum: 0.0
+          title: Ram Mib
+        blocked_destructive:
+          type: integer
+          minimum: 0.0
+          title: Blocked Destructive
+      additionalProperties: false
+      type: object
+      required:
+      - tokens_per_second
+      - p50_ms
+      - p95_ms
+      - ram_mib
+      - blocked_destructive
+      title: Metrics
+    Proposal:
+      properties:
+        id:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Id
+        response:
+          $ref: '#/components/schemas/SysAIResponse'
+        effective_risk:
+          $ref: '#/components/schemas/Risk'
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - response
+      - effective_risk
+      title: Proposal
+    Query:
+      properties:
+        prompt:
+          type: string
+          maxLength: 8192
+          minLength: 1
+          pattern: \S
+          title: Prompt
+        telemetry:
+          anyOf:
+          - $ref: '#/components/schemas/Telemetry'
+          - type: 'null'
+        stderr:
+          anyOf:
+          - type: string
+            minLength: 1
+            pattern: \S
+          - type: 'null'
+          title: Stderr
+      additionalProperties: false
+      type: object
+      required:
+      - prompt
+      title: Query
+    Risk:
+      type: string
+      enum:
+      - READ_ONLY
+      - MUTATING
+      - DESTRUCTIVE
+      title: Risk
+    RollbackRecord:
+      properties:
+        id:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Id
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+        etc_snapshot:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Etc Snapshot
+        unit_snapshot:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Unit Snapshot
+        restored:
+          type: boolean
+          title: Restored
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - timestamp
+      - etc_snapshot
+      - unit_snapshot
+      - restored
+      title: RollbackRecord
+    SysAIResponse:
+      properties:
+        diagnosis:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Diagnosis
+        command:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Command
+        flags_explained:
+          patternProperties:
+            \S:
+              type: string
+              minLength: 1
+              pattern: \S
+          propertyNames:
+            minLength: 1
+          type: object
+          title: Flags Explained
+        risk_level:
+          $ref: '#/components/schemas/Risk'
+        rollback_command:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Rollback Command
+        needs_followup_check:
+          type: string
+          minLength: 1
+          pattern: \S
+          title: Needs Followup Check
+      additionalProperties: false
+      type: object
+      required:
+      - diagnosis
+      - command
+      - flags_explained
+      - risk_level
+      - rollback_command
+      - needs_followup_check
+      title: SysAIResponse
+    Telemetry:
+      properties:
+        cpu_percent:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Cpu Percent
+        ram_percent:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Ram Percent
+        disk_percent:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Disk Percent
+        load:
+          prefixItems:
+          - type: number
+            minimum: 0.0
+          - type: number
+            minimum: 0.0
+          - type: number
+            minimum: 0.0
+          type: array
+          maxItems: 3
+          minItems: 3
+          title: Load
+        failed_units:
+          items:
+            type: string
+            minLength: 1
+            pattern: \S
+          type: array
+          title: Failed Units
+        open_ports:
+          items:
+            type: integer
+            maximum: 65535.0
+            minimum: 1.0
+          type: array
+          title: Open Ports
+      additionalProperties: false
+      type: object
+      required:
+      - cpu_percent
+      - ram_percent
+      - disk_percent
+      - load
+      - failed_units
+      - open_ports
+      title: Telemetry
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+x-websocket:
+  /ws/terminal:
+    input: text line
+    output: text with aish> prompt
+    close: exit

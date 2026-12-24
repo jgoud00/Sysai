@@ -1,0 +1,11 @@
+#!/bin/sh
+# Fail the image build if the packages did not install completely.
+set -e
+test -s /usr/share/sysai/models/sysai-Q4_K_M.gguf
+getent group sysai >/dev/null
+# live-config creates the live user with this tool.
+test -x /usr/lib/user-setup/user-setup-apply
+for unit in sysai sysai-llama sysai-watchd; do
+    systemctl is-enabled "$unit.service"
+done
+/usr/bin/sysai --help >/dev/null

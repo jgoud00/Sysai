@@ -1,0 +1,9 @@
+
+  SysAI live system. Everything runs offline. Changes are lost at shutdown.
+
+    sysai ask "Show disk usage"     ask once
+    sysai-tui                       full-screen view
+    sysai status                    check that the model is ready
+
+  The model needs a minute to load after boot.
+

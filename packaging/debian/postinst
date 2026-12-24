@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+units="sysai-llama.service sysai-watchd.service sysai.service"
+if [ "$1" = configure ]; then
+    systemd-sysusers sysai.conf
+    for unit in $units; do
+        deb-systemd-helper unmask "$unit" >/dev/null || true
+        deb-systemd-helper enable "$unit" >/dev/null || true
+    done
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        # shellcheck disable=SC2086
+        deb-systemd-invoke restart $units || true
+    fi
+    if [ -z "$2" ]; then
+        echo "sysai: allow a user with: sudo usermod -aG sysai NAME"
+        echo "sysai: members of this group can approve administrator changes."
+    fi
+fi

@@ -1,0 +1,7 @@
+# A disposable Debian system with systemd, for packaging/test_install.sh.
+FROM debian:trixie
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    systemd systemd-sysv dbus libpam-systemd ca-certificates \
+    && rm -f /usr/sbin/policy-rc.d
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

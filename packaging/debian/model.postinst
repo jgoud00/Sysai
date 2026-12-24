@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ] &&
+    [ -e /usr/lib/systemd/system/sysai-llama.service ]; then
+    deb-systemd-invoke restart sysai-llama.service || true
+fi

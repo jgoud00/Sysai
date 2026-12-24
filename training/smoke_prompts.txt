@@ -1,0 +1,50 @@
+Show the kernel architecture.
+Check how long this host has been running.
+Which accounts currently have sessions?
+List running service units.
+Read the last ten kernel messages.
+Display swap usage in MiB.
+Show the PID of the current shell.
+List timer units without a pager.
+What version of Debian is installed?
+Inspect the root filesystem mount options.
+Display interface counters.
+Identify the active default gateway.
+Check the local resolver configuration.
+List listening Unix sockets.
+Read the hostname without changing it.
+Show free space for /opt.
+Check inode use under /srv/cache.
+Find empty directories inside /srv/incoming.
+Print the size of the current user's cache.
+List files larger than 50 MiB in /var/cache.
+Show ownership of /etc/group.
+Show my supplementary groups.
+Print my numeric UID.
+Which users belong to the audio group?
+Check the permissions of the current directory.
+List installed packages matching python3.
+Check if rsync has newer versions available.
+Identify which package owns /bin/sh.
+Show packages marked on hold.
+Inspect dependencies of jq.
+List my scheduled cron entries.
+Show the last five cron service messages.
+Display the state of apt-daily.timer.
+Read the configured system timezone.
+Show when the system booted.
+Count warning messages in the current journal.
+Display recent messages from ssh.service.
+Find timeout lines in /var/log/syslog.
+Summarize memory usage by process.
+Show all tasks in zombie state.
+A worker exited with status 203/EXEC. What should I inspect?
+The application reports address in use on TCP 8234.
+The netstat binary is missing. Show TCP listeners.
+The journal says a process was killed by the OOM killer.
+A scheduled job reports permission denied on /srv/build.
+Create the missing empty directory /tmp/sysai-demo.
+Temporarily suspend my running test process with PID 4812.
+List running processes before changing their priority.
+Check whether the system has pending reboot markers.
+Show the block device backing my home directory.

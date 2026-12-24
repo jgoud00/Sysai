@@ -1,0 +1,8 @@
+transformers==5.4.0
+peft==0.19.1
+trl==1.2.0
+accelerate==1.13.0
+datasets==4.8.4
+safetensors>=0.6.2
+sentencepiece>=0.2
+pydantic>=2.7,<3
