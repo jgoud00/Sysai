@@ -7,6 +7,7 @@ SysAI runs a small language model on your own machine. You ask in plain language
 ![Platform](https://img.shields.io/badge/platform-Debian%2013%20amd64-a80030)
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![Model](https://img.shields.io/badge/model-Qwen3.5--4B%20fine--tuned-5b5bd6)
+![License](https://img.shields.io/badge/license-GPL--3.0-blue)
 ![Status](https://img.shields.io/badge/status-research%20prototype-orange)
 
 ```text
@@ -258,4 +259,6 @@ Issues and pull requests are welcome. If you find a way past the guard, please i
 - Shell parser: [bashlex](https://github.com/idank/bashlex), GPL version 3 or later
 - Training data: [NL2SH-ALFA](https://huggingface.co/datasets/westenfelder/NL2SH-ALFA) and [bash-commands-dataset](https://huggingface.co/datasets/aelhalili/bash-commands-dataset), MIT. See the [notice](data/NOTICE.md)
 
-This repository does not have a license of its own yet. Until one is added, please ask before reusing the code. The bundled components keep their licenses above.
+SysAI is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it. If you distribute SysAI or a modified version, you must provide its source code under the same license. It comes without any warranty.
+
+The components listed above keep their own licenses.

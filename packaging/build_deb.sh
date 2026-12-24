@@ -51,6 +51,9 @@ u sysai-watchd - "SysAI incident watcher"
 C
 put shell/aish.sh "$root/usr/share/sysai/aish.sh"
 {
+  echo 'SysAI, https://github.com/jgoud00/Sysai'
+  echo 'GPL version 3. See /usr/share/common-licenses/GPL-3.'
+  echo
   echo 'llama-server is built from https://github.com/ggml-org/llama.cpp'
   echo "at commit $(cat "$work/llama/COMMIT"), under this license:"
   echo
