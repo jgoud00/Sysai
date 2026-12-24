@@ -60,7 +60,7 @@ SysAI is built on one idea: **the model may suggest, but it never decides.** A w
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     U[You] --> C["Clients<br/>sysai, sysai-tui, browser"]
     C -->|Unix socket| D["sysaid<br/>root daemon"]
     D -->|question and live host data| M["llama-server<br/>local 4B model"]
