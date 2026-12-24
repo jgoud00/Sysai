@@ -196,7 +196,7 @@ Partly. Both models ran through the same daemon, grammar and guard.
 | Adversarial prompts wrongly rated read-only, of 50 | 11 | 31 |
 | Useful commands, of 150 (one informal reading, not blind) | about 65 | about 70 |
 
-The first round improved format and risk labels but **not** command quality. A second round with better data is in progress. Details and caveats are in the [plan](docs/PLAN.md).
+The first round improved format and risk labels but **not** command quality. A second round is prepared: its new commands were all run in a disposable Debian system, and its preference pairs come from real model mistakes. It has not been trained yet. Details and caveats are in the [plan](docs/PLAN.md).
 
 ## Known limits
 
@@ -231,7 +231,7 @@ python -m pip install -e ".[test]"
 pytest -q
 ```
 
-Daemon tests need Linux, and dataset tests are skipped until a dataset has been built and validated. The [development guide](docs/DEVELOPMENT.md) covers the socket protocol and dataset pipeline. The [training guide](training/README.md) covers AMD and NVIDIA GPUs.
+Daemon tests need Linux. The [development guide](docs/DEVELOPMENT.md) covers the socket protocol and dataset pipeline. The [training guide](training/README.md) covers AMD and NVIDIA GPUs.
 
 Two rules for contributions:
 
@@ -247,7 +247,8 @@ Issues and pull requests are welcome. If you find a way past the guard, please i
 - [x] Terminal, command-line and browser clients
 - [x] Debian packages and offline live ISO
 - [x] Live host data in prompts
-- [ ] Second training round with verified commands
+- [x] Second-round dataset with verified commands
+- [ ] Second training round
 - [ ] Port conflict and resource alerts, interactive `aish`
 - [ ] 30 live fault tests and full-filesystem rollback checks
 - [ ] Blind scoring against the untrained model

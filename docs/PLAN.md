@@ -93,10 +93,25 @@ VirtualBox itself has not been tried, only QEMU.
 
 Close 2 and 3 next. Gap 1 changed the prompts, so rerun every model before scoring.
 
-## Second training round (in progress)
+## Second training round (dataset ready, training not started)
 
-The new dataset targets the weak skills above. All 560 new commands were run in a
-disposable Debian system. DPO pairs come from real mistakes of the first model.
+| Part | Rows |
+|---|---|
+| SFT, all new commands run in a disposable Debian system | 7,554 |
+| Validation, with commands that never appear in training | 343 |
+| DPO, of which 1,433 are real mistakes by the two models | 1,933 |
+
+No question reaches 0.85 cosine similarity with the frozen benchmark or the
+NL2SH-ALFA test split. New questions stay below 0.80 of the frozen benchmark. The
+weak skills were chosen after reading the frozen benchmark's answers, so report the
+NL2SH-ALFA test split beside it.
+
+On 940 practice questions aimed at weak skills, the first model gave 251 right
+answers and the untrained model 287 of 936. The marking runs each command and is
+strict, so these are not general accuracy figures.
+
+About 1,770 first-round rows come from public datasets and were checked by rules, not
+by running them.
 
 ## Phase 6: evaluation
 

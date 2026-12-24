@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "threshold": 0.85,
+  "held_out": 230,
+  "sft": 7554,
+  "sft_risks": {
+    "READ_ONLY": 5413,
+    "MUTATING": 1465,
+    "DESTRUCTIVE": 676
+  },
+  "sft_risk_percent": {
+    "READ_ONLY": 71.66,
+    "MUTATING": 19.39,
+    "DESTRUCTIVE": 8.95
+  },
+  "sft_domains": {
+    "log/text pipelines": 1221,
+    "cron/timers": 284,
+    "processes": 713,
+    "storage": 1705,
+    "multi-step diagnostics": 534,
+    "permissions": 697,
+    "systemd": 1204,
+    "networking/firewall": 762,
+    "apt": 434
+  },
+  "val": 343,
+  "dpo": 1933,
+  "round": 2,
+  "limits": {
+    "old": 0.85,
+    "new": 0.8,
+    "external": 0.85
+  },
+  "screen": {
+    "skill commands rejected by the fixture": 0,
+    "v1 read blocked by the guard": 75,
+    "v1 repeated": 5942,
+    "trained practice wrong": 716,
+    "trained arguable answer left out": 127,
+    "trained practice right": 256,
+    "trained answer invalid": 4,
+    "untrained practice wrong": 717,
+    "untrained arguable answer left out": 45,
+    "untrained practice right": 102,
+    "untrained answer invalid": 277,
+    "duplicate prompt": 4,
+    "too close to a test question": 37
+  },
+  "fixture_rejected": [],
+  "sha256": {
+    "sft.jsonl": "697cbc76ab8df5e8da372d10fb6d9c01cee9a9b57b6b21cd5563516ab6b876d9",
+    "dpo.jsonl": "5ebb3254a9d07a3ddc4afdaa47ffa2becef3f1e5b5c6d7ea435b01f02ed72a3c",
+    "val.jsonl": "f0f11f5f84ff63edc34e009d668d98dbcfb9b76ba29a54b47d78938e06777605"
+  },
+  "sources": {
+    "westenfelder/NL2SH-ALFA": 1520,
+    "verified": 3871,
+    "watch": 350,
+    "transaction": 900,
+    "blocked": 710,
+    "aelhalili/bash-commands-dataset": 246,
+    "stderr": 300,
+    "mistake-untrained": 717,
+    "mistake-trained": 716,
+    "preference": 500
+  },
+  "domains": {
+    "log/text pipelines": 1636,
+    "cron/timers": 379,
+    "processes": 850,
+    "storage": 2234,
+    "multi-step diagnostics": 691,
+    "permissions": 976,
+    "systemd": 1505,
+    "networking/firewall": 951,
+    "apt": 608
+  },
+  "risks": {
+    "READ_ONLY": 8207,
+    "MUTATING": 2438,
+    "DESTRUCTIVE": 1118
+  },
+  "unique_bash_checks": 5330,
+  "schema_valid_records": 9830,
+  "max_cosine": 0.7978947162628174,
+  "overlaps": 0,
+  "max_cosine_external": 0.8495078682899475,
+  "overlaps_external": 0,
+  "held_out_manifest_sha256": "399f6f5eff059243a3a271783b39a065abd52cb8584848a8239d57d9242caede",
+  "schema_valid_responses": 11763,
+  "bash_syntax_percent": 100
+}

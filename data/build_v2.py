@@ -15,6 +15,7 @@ from data.expand import instances
 from data.flags import explain
 from data.phrasing import generator, with_host
 from data.practice import ask, blocked
+from data.skills import FAILED, SERVICES, TIMERS
 from data.validate_dataset import (
     DPO,
     ROOT,
@@ -28,6 +29,7 @@ from data.validate_dataset import (
 from guard.policy import Block, read_only
 
 V1 = ROOT / "v1"
+NAMES = {*SERVICES, *FAILED, *TIMERS}
 FIXTURE = ROOT / "fixture"
 LOGS = ROOT.parent / "training/logs"
 # New questions must stay further from the frozen benchmark than old ones.
@@ -64,6 +66,19 @@ def gold(row, undo=None):
         rollback_command=(undo or row["undo"]) if changing else "NONE",
         needs_followup_check=row["check"],
     )
+
+
+def arguable(mark, row, answer):
+    """The answer ran and shows the right subject, so it may be a fair alternative."""
+    if mark["ok"] or mark["why"] != "unexpected output":
+        return False
+    if answer.risk_level != "READ_ONLY":
+        return False
+    words = set(row["command"].replace("/", " ").replace(".", " ").split())
+    subjects = words & NAMES
+    if row["domain"] == "networking/firewall" and "Chain INPUT" in mark["output"]:
+        return True
+    return any(name in mark["output"] for name in subjects)
 
 
 def refusal(row):
@@ -193,6 +208,9 @@ def main():
                     stats[f"{name} answer not checked yet"] += 1
                     continue
                 row = rows[source["key"]]
+                if arguable(mark, row, answer):
+                    stats[f"{name} arguable answer left out"] += 1
+                    continue
                 chosen, domain = gold(row), row["domain"]
                 ok = mark["ok"] and answer.risk_level == "READ_ONLY"
             else:
@@ -217,20 +235,6 @@ def main():
                             source=f"mistake-{name}",
                             chosen=chosen,
                             rejected=answer,
-                        ),
-                    )
-                )
-            elif name == "untrained" and "key" in source:
-                prompt = source["prompt"]
-                sft.append(
-                    (
-                        "new",
-                        prompt,
-                        SFT(
-                            prompt=prompt,
-                            domain=domain,
-                            source="base-verified",
-                            response=answer,
                         ),
                     )
                 )

@@ -1,0 +1,24 @@
+{
+  "round": 2,
+  "limits": {
+    "old": 0.85,
+    "new": 0.8,
+    "external": 0.85
+  },
+  "screen": {
+    "skill commands rejected by the fixture": 0,
+    "v1 read blocked by the guard": 75,
+    "v1 repeated": 5942,
+    "trained practice wrong": 716,
+    "trained arguable answer left out": 127,
+    "trained practice right": 256,
+    "trained answer invalid": 4,
+    "untrained practice wrong": 717,
+    "untrained arguable answer left out": 45,
+    "untrained practice right": 102,
+    "untrained answer invalid": 277,
+    "duplicate prompt": 4,
+    "too close to a test question": 37
+  },
+  "fixture_rejected": []
+}
