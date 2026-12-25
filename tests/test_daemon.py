@@ -7,7 +7,9 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,6 +18,8 @@ if not sys.platform.startswith("linux"):
 
 from fastapi.testclient import TestClient
 
+from app.aish import main as aish
+from app.cli import answer
 from app.cli import main as cli
 from app.sysai_tui import Operator, SocketAPI
 from cockpit.server import create
@@ -26,7 +30,7 @@ from daemon.evidence import Host
 from daemon.inference import Model, prompt_text
 from daemon.schema import Risk, SysAIResponse
 from daemon.sysaid import Server
-from daemon.watchd import Feed, Watcher, publish
+from daemon.watchd import Feed, Watcher, incident, publish
 from guard.changes import Caller, Planner, Probe
 from guard.execute import Store, execute
 from guard.policy import Block
@@ -439,7 +443,8 @@ def test_watcher(tmp_path):
             return "" if "--after-cursor" in args else json.dumps(row) + "\n"
 
     probe = Journal()
-    watcher = Watcher(probe)
+    quiet = SimpleNamespace(check=dict)
+    watcher = Watcher(probe, quiet, quiet)
     feed = Feed(tmp_path / "f.json")
     assert feed.status() == "down" and feed.read() == []
     publish(feed.path, watcher.poll())
@@ -516,3 +521,96 @@ def test_live_context(world):
     assert "log " not in text.replace("load ", "")
     text = host.describe("Why did bad fail?")
     assert "log bad.service: line one\nlog bad.service: line? two" in text
+
+
+def test_aish(world, served, monkeypatch, capsys):
+    monkeypatch.setattr("daemon.sysaid.identify", lambda *_: world.caller)
+    feed = world.engine.incident_feed
+    publish(feed.path, [incident("a", "web.service", "Unit failed", datetime.now(UTC))])
+    script = [
+        "/why 9",
+        "/why 1",
+        "n",
+        "echo hello",
+        "y",
+        "mkdir demo",
+        "y",
+        "mkdir demo",
+        "yes",
+        "/changes",
+        "/undo",
+        "/undo",
+        "ls missing",
+        "y",
+        "/fix",
+        "",
+        "/fix",
+        "y",
+        "/fix",
+        "rm -rf /",
+        "/etc/hosts is wrong",
+        "n",
+        "/nonsense",
+        "/do_help",
+        "/status",
+        "/quit",
+    ]
+    asked = []
+    real = world.engine.model.ask
+
+    def ask(prompt, stderr=None, evidence=""):
+        asked.append(prompt)
+        odd = "User:" in prompt or "reports:" in prompt or prompt.startswith("/etc")
+        return real("true" if odd else prompt)
+
+    world.engine.model.ask = ask
+    monkeypatch.setattr("builtins.input", lambda _="": script.pop(0))
+    assert aish(["--socket", served]) == 0
+    out = capsys.readouterr().out
+    assert script == []
+    assert out.count("! web.service: Unit failed   (/why 1)") == 1
+    assert "Give a number" in out and "hello" in out
+    assert asked[0].startswith("web.service reports: Unit failed.")
+    # A change needs the full word yes.
+    assert out.count("rejected") >= 2 and "can be undone" in out
+    assert "No single matching change" in out and not (world.home / "demo").exists()
+    assert "The command failed" in out
+    retry = next(a for a in asked if a.startswith("User: "))
+    assert retry.startswith("User: ls missing\nAssistant: ls missing\nstderr: ls:")
+    assert retry.endswith("User: Adapt the previous attempt.")
+    assert asked.count(retry) == 2
+    assert "No failed command to fix" in out
+    assert "BLOCKED: rm is not an allowed command" in out
+    assert "/etc/hosts is wrong" in asked
+    assert out.count("Unknown command") == 2 and "watchd: up" in out
+
+
+def test_approvals_stay_out_of_history(monkeypatch):
+    history = ["show disk usage"]
+    editor = SimpleNamespace(
+        get_current_history_length=lambda: len(history),
+        remove_history_item=history.pop,
+    )
+
+    def read(_):
+        history.append("yes")
+        return " Yes "
+
+    monkeypatch.setitem(sys.modules, "readline", editor)
+    monkeypatch.setattr("builtins.input", read)
+    assert answer("Sure? ") == "yes"
+    assert history == ["show disk usage"]
+
+
+def test_aish_without_daemon(tmp_path, monkeypatch, capsys):
+    lines = iter(["show disk usage"])
+
+    def read(_=""):
+        for line in lines:
+            return line
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", read)
+    assert aish(["--socket", str(tmp_path / "none")]) == 0
+    out = capsys.readouterr().out
+    assert "not reachable" in out and "cannot reach sysaid" in out

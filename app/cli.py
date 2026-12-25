@@ -16,27 +16,59 @@ def show(proposal):
     print("Next check:", a["needs_followup_check"])
 
 
+def answer(question):
+    """Read an approval without keeping it, so an arrow key cannot repeat it."""
+    editor = sys.modules.get("readline")
+    before = editor.get_current_history_length() if editor else 0
+    text = input(question)
+    if editor and editor.get_current_history_length() > before:
+        editor.remove_history_item(before)
+    return text.strip().lower()
+
+
+def decide(proposal, path):
+    """Ask for approval, then act once. Return the decision."""
+    risk = proposal["effective_risk"]
+    question = (
+        "Run it? [y/N] " if risk == "READ_ONLY" else "Type yes to change the system: "
+    )
+    wanted = {"y", "yes"} if risk == "READ_ONLY" else {"yes"}
+    try:
+        approved = answer(question) in wanted
+    except (KeyboardInterrupt, EOFError):
+        print()
+        approved = False
+    result = request("approve" if approved else "reject", {"id": proposal["id"]}, path)
+    print(result.get("output") or result["status"])
+    return result
+
+
+def blocked(proposal):
+    if proposal["effective_risk"] != "DESTRUCTIVE":
+        return False
+    print("BLOCKED:", proposal.get("reason") or "Policy forbids this action")
+    print("Suggested command (not run):", proposal["response"]["command"])
+    return True
+
+
 def ask(prompt, path):
     proposal = request("query", {"prompt": prompt}, path)
-    risk = proposal["effective_risk"]
-    if risk == "DESTRUCTIVE":
-        print("BLOCKED:", proposal.get("reason") or "Policy forbids this action")
-        print("Suggested command (not run):", proposal["response"]["command"])
+    if blocked(proposal):
         return 3
     show(proposal)
     if not sys.stdin.isatty():
         print("Not run. Approve with: sysai approve", proposal["id"])
         return 0
-    question = (
-        "Run it? [y/N] " if risk == "READ_ONLY" else "Type yes to change the system: "
-    )
-    wanted = {"y", "yes"} if risk == "READ_ONLY" else {"yes"}
-    approved = input(question).strip().lower() in wanted
-    result = request("approve" if approved else "reject", {"id": proposal["id"]}, path)
-    print(result.get("output") or result["status"])
-    if approved and risk == "MUTATING":
+    result = decide(proposal, path)
+    if result["status"] == "approved" and proposal["effective_risk"] == "MUTATING":
         print("Undo with: sysai rollback", proposal["id"])
     return 0
+
+
+def status(path):
+    for op in ("health", "telemetry", "metrics"):
+        for key, value in request(op, path=path).items():
+            print(f"{key}: {value}")
 
 
 def main(argv=None):
@@ -56,9 +88,7 @@ def main(argv=None):
             result = request(args.op, {"id": args.id}, args.socket)
             print(result["status"], result.get("output") or "", sep="\n")
         elif args.op == "status":
-            for op in ("health", "telemetry", "metrics"):
-                for key, value in request(op, path=args.socket).items():
-                    print(f"{key}: {value}")
+            status(args.socket)
         else:
             for row in request(args.op, path=args.socket):
                 print("  ".join(map(str, row.values())))

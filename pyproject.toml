@@ -11,6 +11,7 @@ dependencies = ["pydantic>=2.7,<3", "bashlex>=0.18,<1", "fastapi>=0.115,<1", "uv
 
 [project.scripts]
 sysai = "app.cli:main"
+aish = "app.aish:main"
 sysai-tui = "app.sysai_tui:main"
 sysai-cockpit = "cockpit.server:main"
 sysaid = "daemon.sysaid:main"
@@ -21,7 +22,7 @@ data = ["datasets>=3,<6", "requests>=2.31", "sentence-transformers>=5,<6"]
 test = ["pytest>=8", "httpx>=0.27", "PyYAML>=6", "lark>=1.2", "torch>=2.8"]
 
 [tool.setuptools]
-packages = ["app", "daemon", "guard", "cockpit", "data", "shell", "training", "eval"]
+packages = ["app", "daemon", "guard", "cockpit", "data", "training", "eval"]
 
 [tool.setuptools.package-data]
 daemon = ["*.gbnf", "*.service"]

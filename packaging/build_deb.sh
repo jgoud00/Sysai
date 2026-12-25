@@ -36,6 +36,7 @@ sys.exit(main())
 PY
 }
 launcher "$root/usr/bin/sysai" app.cli
+launcher "$root/usr/bin/aish" app.aish
 launcher "$root/usr/bin/sysai-tui" app.sysai_tui
 launcher "$root/usr/bin/sysai-cockpit" cockpit.server
 launcher "$lib/sysaid" daemon.sysaid
@@ -49,7 +50,6 @@ cat > "$root/usr/lib/sysusers.d/sysai.conf" <<'C'
 g sysai -
 u sysai-watchd - "SysAI incident watcher"
 C
-put shell/aish.sh "$root/usr/share/sysai/aish.sh"
 {
   echo 'SysAI, https://github.com/jgoud00/Sysai'
   echo 'GPL version 3. See /usr/share/common-licenses/GPL-3.'

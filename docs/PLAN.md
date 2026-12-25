@@ -84,14 +84,15 @@ VirtualBox itself has not been tried, only QEMU.
 
 1. Closed in the source on 2026-12-24: prompts now carry CPU, memory, disk, load, failed
    units and ports. The 0.1.0 ISO was built before this change.
-2. sysai-watchd does not report port conflicts or resource anomalies.
-3. aish is a one-line shortcut, not an interactive shell.
+2. Closed in the source on 2026-12-25: sysai-watchd reports port conflicts and lasting
+   CPU, memory and disk problems.
+3. Closed in the source on 2026-12-25: aish is an interactive shell.
 4. tasks_150 has no expected answers, so it needs blind manual scoring with
    `eval/score_sheet.py`. Q8_0 has not been measured.
 5. Rollback was checked on /etc, not yet with a full-filesystem rsync comparison.
 6. The 30 live faults have not been injected.
 
-Close 2 and 3 next. Gap 1 changed the prompts, so rerun every model before scoring.
+Gap 1 changed the prompts, so rerun every model before scoring.
 
 ## Second training round (dataset ready, training not started)
 

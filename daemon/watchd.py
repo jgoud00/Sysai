@@ -1,4 +1,4 @@
-"""sysai-watchd: turn failed units and serious journal entries into incidents."""
+"""sysai-watchd: report failed units, port conflicts, resource problems and errors."""
 
 import argparse
 import hashlib
@@ -7,6 +7,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from daemon.ports import Conflicts
+from daemon.resources import Resources
 from daemon.schema import Incident
 from guard.changes import Probe
 from guard.policy import Block
@@ -46,9 +48,13 @@ def incident(kind, unit, alert, when):
 
 
 class Watcher:
-    def __init__(self, probe=None):
+    def __init__(self, probe=None, resources=None, conflicts=None):
         self.probe = probe or Probe()
-        self.found = {}
+        self.resources = resources or Resources()
+        self.conflicts = conflicts or Conflicts(self.probe)
+        # Conditions last until they are resolved. Events stay in the list.
+        self.conditions = {}
+        self.events = {}
         self.cursor = None
 
     def failed(self):
@@ -75,24 +81,22 @@ class Watcher:
                 yield str(unit or "kernel"), message, datetime.fromtimestamp(when, UTC)
 
     def poll(self):
-        """Failed units clear once they recover. Journal entries stay listed."""
-        failed = self.failed()
-        for key in [
-            k for k, (unit, _) in self.found.items() if unit and unit not in failed
-        ]:
-            del self.found[key]
-        known = {unit for unit, _ in self.found.values()}
-        for unit in failed:
-            if unit not in known:
-                item = incident("unit", unit, "Unit failed", datetime.now(UTC))
-                self.found[item.id] = unit, item
+        """Newest first. A condition keeps its first time and text while it lasts."""
+        now = {f"unit {u}": (u, "Unit failed") for u in self.failed()}
+        now |= self.conflicts.check() | self.resources.check()
+        self.conditions = {k: v for k, v in self.conditions.items() if k in now}
+        for key, (unit, alert) in now.items():
+            if key not in self.conditions:
+                self.conditions[key] = incident(key, unit, alert, datetime.now(UTC))
         for unit, message, when in self.entries():
             item = incident("journal", unit, message, when)
-            self.found[item.id] = None, item
-        items = sorted((i for _, i in self.found.values()), key=lambda i: i.timestamp)
-        keep = {i.id for i in items[-LIMIT:]}
-        self.found = {k: v for k, v in self.found.items() if k in keep}
-        return items[-LIMIT:][::-1]
+            self.events[item.id] = item
+        events = sorted(self.events.values(), key=lambda i: i.timestamp)
+        self.events = {i.id: i for i in events[-LIMIT:]}
+        # A current problem is never pushed out by old log messages.
+        room = max(0, LIMIT - len(self.conditions))
+        items = [*self.conditions.values(), *(events[-room:] if room else [])]
+        return sorted(items, key=lambda i: i.timestamp, reverse=True)[:LIMIT]
 
 
 def publish(path, items):
@@ -111,7 +115,7 @@ def main():
     while True:
         try:
             publish(args.output, watcher.poll())
-        except Block as e:
+        except (Block, OSError) as e:
             print(e, flush=True)
         time.sleep(INTERVAL)
 

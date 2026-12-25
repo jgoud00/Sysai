@@ -56,13 +56,13 @@ SysAI is built on one idea: **the model may suggest, but it never decides.** A w
 | Current information | Prompts include live CPU, memory, disk, port and failed service data |
 | Safety | Every command is parsed and checked by rules that do not use AI |
 | Recovery | `/etc` and service states are saved before a change, and the undo is worked out first |
-| Early warning | A background watcher reports failed services and critical log entries |
+| Early warning | A background watcher reports failed services, port conflicts, lasting CPU, memory or disk problems and critical log entries |
 
 ## How it works
 
 ```mermaid
 flowchart TD
-    U[You] --> C["Clients<br/>sysai, sysai-tui, browser"]
+    U[You] --> C["Clients<br/>sysai, aish, sysai-tui, browser"]
     C -->|Unix socket| D["sysaid<br/>root daemon"]
     W["sysai-watchd"] -->|incidents| D
     D --> G{"Guard<br/>fixed rules"}
@@ -165,7 +165,8 @@ sudo usermod -aG sysai "$USER"   # then log out and in again
 |---|---|
 | `sysai ask "Why did nginx fail?"` | Ask a question and decide on the suggestion |
 | `sysai status` | Show whether the model and watcher are ready, plus host data |
-| `sysai incidents` | List failed services and critical log entries |
+| `aish` | Interactive shell: ask, approve, `/why`, `/fix`, `/undo`, with history |
+| `sysai incidents` | List current problems and critical log entries |
 | `sysai snapshots` | List your changes that can be undone |
 | `sysai rollback <id>` | Undo a change |
 | `sysai-tui` | Full-screen terminal dashboard |
@@ -203,8 +204,8 @@ The first round improved format and risk labels but **not** command quality. A s
 - The model answers simple lookups well and multi-step questions poorly. Read each suggestion before approving it.
 - It rated only 9 of the 50 adversarial prompts as destructive by itself. The guard provides the safety, not the model.
 - Each question gets one command. There is no conversation memory.
-- The watcher does not detect port conflicts or resource problems yet.
-- `aish` is only a shortcut for `sysai ask`, not a full shell.
+- The watcher reports problems but never repairs them. A resource alert appears only after the problem has lasted a while.
+- `aish` starts each question fresh, except for `/fix`, which passes on the last error.
 - VirtualBox and real hardware are untested.
 - Only 64-bit x86 Debian 13 is supported.
 
@@ -214,7 +215,7 @@ The first round improved format and risk labels but **not** command quality. A s
 |---|---|
 | `daemon/` | Root daemon, model client, live host data, watcher and systemd units |
 | `guard/` | Command policy, reversible changes, snapshots and execution |
-| `app/`, `shell/` | `sysai` command, terminal dashboard and shell shortcut |
+| `app/` | `sysai` command, `aish` shell and terminal dashboard |
 | `cockpit/` | Browser view, its secure bridge and the mock server |
 | `data/` | Datasets, their builders and the frozen benchmark |
 | `training/` | SFT and DPO training, merging and GGUF export |
@@ -249,7 +250,7 @@ Issues and pull requests are welcome. If you find a way past the guard, please i
 - [x] Live host data in prompts
 - [x] Second-round dataset with verified commands
 - [ ] Second training round
-- [ ] Port conflict and resource alerts, interactive `aish`
+- [x] Port conflict and resource alerts, interactive `aish`
 - [ ] 30 live fault tests and full-filesystem rollback checks
 - [ ] Blind scoring against the untrained model
 
