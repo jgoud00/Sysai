@@ -1,0 +1,21 @@
+BIOS, after the fixes
+Logged in after 16s
+PASS  offline 
+PASS  daemon and watcher 
+PASS  model answers offline 
+PASS  command runs 
+PASS  change needs approval: demo 
+PASS  change applied 
+PASS  undo 
+PASS  change undone 
+PASS  change needs approval: /home/user/exact 
+PASS  change applied 
+PASS  undo 
+PASS  change undone 
+PASS  deletion blocked 
+PASS  clean shutdown 
+ALL PASSED
+UEFI, login and shutdown only
+Logged in after 17s
+PASS  clean shutdown 
+ALL PASSED

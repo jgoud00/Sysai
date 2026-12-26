@@ -23,6 +23,15 @@ wait_for 10 'second-web.service .*Unit failed'; report $? "the failed service is
 systemctl stop first-web; systemctl reset-failed second-web
 systemd-run -q --unit=second-web python3 -m http.server 18181
 wait_gone 20 'Port 18181'; report $? "conflict clears once the service runs"
+# The watcher has now read the journal once, so this uses its saved position.
+systemd-run -q --unit=third-web python3 -m http.server 18182
+sleep 2
+systemd-run -q --unit=fourth-web python3 -c 'import http.server as h
+try: h.HTTPServer(("", 18182), h.SimpleHTTPRequestHandler)
+except OSError as e: raise SystemExit(f"cannot listen on port 18182: {e}")'
+wait_for 20 'fourth-web.service .*Port 18182 is already in use by third-web.service'
+report $? "a second, later port conflict is reported too"
+systemctl stop third-web; systemctl reset-failed fourth-web
 
 mkdir -p /srv/small; mount -t tmpfs -o size=20m tmpfs /srv/small
 systemctl restart sysai-watchd

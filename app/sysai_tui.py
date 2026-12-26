@@ -230,6 +230,8 @@ class Operator:
         input_end = len(sections[1]) - 1
         if self.proposal:
             a = self.proposal["response"]
+            for fact in self.proposal.get("findings") or []:
+                add(1, "System  " + fact)
             add(1, a["diagnosis"])
             for flag, explanation in a["flags_explained"].items():
                 add(1, f"{flag}  {explanation}")

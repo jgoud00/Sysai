@@ -1,0 +1,13 @@
+{
+  "base_model": "Qwen/Qwen3.5-4B",
+  "files": {
+    "sysai-Q4_K_M.gguf": {
+      "size_bytes": 2708804096,
+      "sha256": "3f779c3fa2a267363a0e303cca63c26a438e01347461f95ea186ebc8665a2c0e"
+    },
+    "sysai-Q8_0.gguf": {
+      "size_bytes": 4482402816,
+      "sha256": "3bfbe1cff8d0c50f81ad5252da3761d231993cc588589e3aaaad1da12db04700"
+    }
+  }
+}

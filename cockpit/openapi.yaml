@@ -324,6 +324,14 @@ components:
           - type: string
           - type: 'null'
           title: Reason
+        findings:
+          items:
+            type: string
+            minLength: 1
+            pattern: \S
+          type: array
+          maxItems: 12
+          title: Findings
       additionalProperties: false
       type: object
       required:

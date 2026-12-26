@@ -34,12 +34,12 @@ put motd includes.chroot/etc/motd
 put 0100-check.hook.chroot hooks/normal/0100-sysai-check.hook.chroot
 put 0100-menu.hook.binary hooks/normal/0100-sysai-menu.hook.binary
 chmod +x config/hooks/normal/0100-sysai-*
-cp "$src/dist/sysai_${version}_amd64.deb" "$src/dist/sysai-model_1.0_all.deb" \
+cp "$src/dist/sysai_${version}_amd64.deb" "$src/dist/sysai-model_2.0_all.deb" \
   config/packages.chroot/
 lb build
 iso=$(ls sysai-*.iso)
 cp "$iso" "$src/dist/sysai-$version-amd64.iso"
 cd "$src/dist"
 sha256sum "sysai-$version-amd64.iso" "sysai_${version}_amd64.deb" \
-  sysai-model_1.0_all.deb > SHA256SUMS
+  sysai-model_2.0_all.deb > SHA256SUMS
 cat SHA256SUMS

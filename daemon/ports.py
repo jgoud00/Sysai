@@ -45,9 +45,10 @@ class Conflicts:
         where = (
             ["--after-cursor", self.cursor] if self.cursor else ["--since", "-10min"]
         )
-        # Exit status 1 only means that nothing matched.
+        # Exit status 1 only means that nothing matched. "+50" reads the oldest matches
+        # first. A plain "50" with -g and --after-cursor finds nothing in systemd 257.
         result = self.probe.run(
-            *("journalctl", "-g", PATTERN, "--case-sensitive=no", "-n", "50"),
+            *("journalctl", "-g", PATTERN, "--case-sensitive=no", "-n", "+50"),
             *("-o", "json", "--no-pager", *where),
         )
         for line in result.stdout.splitlines():

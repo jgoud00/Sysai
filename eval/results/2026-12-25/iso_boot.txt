@@ -1,0 +1,18 @@
+BIOS
+Logged in after 15s
+PASS  offline 
+PASS  daemon and watcher 
+PASS  model answers offline 
+PASS  command runs 
+FAIL  change needs approval: demo 
+PASS  change needs approval: /home/user/exact 
+PASS  change applied 
+PASS  undo 
+PASS  change undone 
+PASS  deletion blocked 
+PASS  clean shutdown 
+FAILED
+UEFI, login and shutdown only
+Logged in after 17s
+PASS  clean shutdown 
+ALL PASSED

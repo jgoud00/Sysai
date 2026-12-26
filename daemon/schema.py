@@ -57,6 +57,8 @@ class Proposal(Contract):
     response: SysAIResponse
     effective_risk: Risk
     reason: str | None = None
+    # Facts read by sysaid itself. The model does not write them.
+    findings: list[Text] = Field(default_factory=list, max_length=12)
 
 
 class Incident(Contract):

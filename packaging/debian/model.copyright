@@ -1,5 +1,5 @@
-Source: https://huggingface.co/srikarxyz/sysai
-Revision: 89f08a77e69c0a76cef60920ee2f8f44f6eefb94
+Source: https://huggingface.co/srikarxyz/sysai_v2
+Revision: c3d0849ab650d312f667070284a6bc58dbc1f6ea
 
 Fine-tuned from Qwen/Qwen3.5-4B (https://huggingface.co/Qwen/Qwen3.5-4B),
 Apache License 2.0. On Debian the license text is in

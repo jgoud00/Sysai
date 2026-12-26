@@ -4,7 +4,12 @@ ConditionPathExists=/usr/share/sysai/models/sysai-Q4_K_M.gguf
 
 # Only root can enter the runtime directory, so only sysaid reaches the model.
 [Service]
-ExecStart=/usr/lib/sysai/llama/llama-server -m /usr/share/sysai/models/sysai-Q4_K_M.gguf --host /run/sysai-llama/llama.sock -c 4096 -np 1 --offline --no-webui --no-slots
+# All threads wait for the slowest one, so a busy system stalls a model that uses every
+# CPU. Half of them with a high weight keeps it answering, at little cost when idle.
+ExecStart=/bin/sh -c 'exec /usr/lib/sysai/llama/llama-server -m /usr/share/sysai/models/sysai-Q4_K_M.gguf --host /run/sysai-llama/llama.sock -c 4096 -np 1 -t $$((($$(nproc) + 1) / 2)) --offline --no-webui --no-slots'
+CPUWeight=10000
+# The server does not react to SIGTERM while it writes an answer.
+TimeoutStopSec=10
 DynamicUser=yes
 RuntimeDirectory=sysai-llama
 RuntimeDirectoryMode=0700

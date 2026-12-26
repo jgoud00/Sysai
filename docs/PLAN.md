@@ -94,7 +94,7 @@ VirtualBox itself has not been tried, only QEMU.
 
 Gap 1 changed the prompts, so rerun every model before scoring.
 
-## Second training round (dataset ready, training not started)
+## Second training round (trained 2026-12-25, results in PROJECT_REPORT.md section 11.7)
 
 | Part | Rows |
 |---|---|

@@ -53,6 +53,7 @@ dialog::backdrop{background:#03080dcc}
 <section>
 <h2><label for="prompt">SysAdmin console</label></h2>
 <form id="ask"><input id="prompt" required maxlength="8192" autocomplete="off" placeholder="Check disk usage"><button class="primary" id="send">Ask ↵</button></form>
+<pre id="findings" hidden></pre>
 <p id="diagnosis">Describe a task to review the proposed command.</p>
 <hr>
 <h2>Safety gate</h2>
@@ -146,11 +147,15 @@ el('ask').onsubmit=event=>{
     el('card').hidden=true
     put('risk','Awaiting proposal')
     put('diagnosis','')
+    el('findings').hidden=true
     const p=await api('query','POST',{prompt})
     const a=p.response
     const levels=['READ_ONLY','MUTATING','DESTRUCTIVE']
     const ranks=[p.effective_risk,a.risk_level].map(r=>levels.indexOf(r))
     const risk=ranks.includes(-1)?'DESTRUCTIVE':levels[Math.max(...ranks)]
+    const facts=p.findings||[]
+    put('findings','What the system shows:\n'+facts.join('\n'))
+    el('findings').hidden=!facts.length
     put('diagnosis',a.diagnosis)
     put('command',a.command)
     put('flags',Object.entries(a.flags_explained).map(([k,v])=>k+'  '+v).join('\n'))

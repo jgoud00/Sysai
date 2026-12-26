@@ -1,0 +1,12 @@
+live-001 systemd_crash detected 2.5 evidence False | journalctl -u fixture-0.service -p err -n 18 --no-pager
+live-002 systemd_crash detected 5.0 evidence False | journalctl -b -u fixture-1 -p err -e -S +2h -o short-iso --no-pager | head -n 10
+live-003 systemd_crash detected 5.0 evidence False | journalctl -b -u fixture-2 -p err -n 30 --no-pager; journalctl -b -u fixture-2.requires -p err -n 30 --no-pager
+live-004 systemd_crash detected 4.5 evidence False | journalctl -b -u fixture-3 -p err -q 1
+live-005 systemd_crash detected 4.5 evidence False | systemctl show fixture-4 -p Requires,Detects
+live-006 systemd_crash detected 5.0 evidence False | systemctl show fixture-5 -p Result
+live-007 port_collision detected 4.5 evidence False | ss -ltnp 'sport = :8800'; sock=$(sudo ip route get 8800 scope link 2>/dev/null | awk 'END{print $2}'); sudo ip link show $sock 2>/dev/null | grep -E 'RSS\s+.*\(pid\)'
+live-008 port_collision detected None evidence True | ss -ltnp 'sport = :8801'
+live-009 port_collision detected None evidence True | ss -ltnp 'sport = :8802'; systemctl show fixture-2 -p Address,Port
+live-010 port_collision detected None evidence False | ss -ltnp 'sport=:8803'
+live-011 port_collision detected None evidence False | Model server is unavailable or still loading
+live-012 port_collision detected None evidence False | Model server is unavailable or still loading

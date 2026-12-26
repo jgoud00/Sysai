@@ -130,8 +130,9 @@ You need Docker, Bash, about 25 GB of free disk space and an internet connection
 **1. Download the model (2.7 GB)**
 
 ```bash
-curl -L --fail -o models/sysai-Q4_K_M.gguf \
-  https://huggingface.co/srikarxyz/sysai/resolve/89f08a77e69c0a76cef60920ee2f8f44f6eefb94/sysai-Q4_K_M.gguf
+mkdir -p models/round2
+curl -L --fail -o models/round2/sysai-Q4_K_M.gguf \
+  https://huggingface.co/srikarxyz/sysai_v2/resolve/c3d0849ab650d312f667070284a6bc58dbc1f6ea/sysai-Q4_K_M.gguf
 ```
 
 The build checks its hash and stops if the file is wrong.
@@ -155,7 +156,7 @@ Create a 64-bit Debian machine with at least 5 GB of RAM and 4 CPUs. No virtual 
 **3b. Or install the packages on Debian 13**
 
 ```bash
-sudo apt install ./dist/sysai_0.1.0_amd64.deb ./dist/sysai-model_1.0_all.deb
+sudo apt install ./dist/sysai_0.2.0_amd64.deb ./dist/sysai-model_2.0_all.deb
 sudo usermod -aG sysai "$USER"   # then log out and in again
 ```
 
@@ -174,14 +175,17 @@ sudo usermod -aG sysai "$USER"   # then log out and in again
 
 ## Results so far
 
-Measured on 24 December 2026 with the first-round model, Q4_K_M. Raw answers are in [eval/results](eval/results/2026-12-24).
+Measured on 25 December 2026 with version 0.2.0 and the second-round model, Q4_K_M. Raw answers are in [eval/results](eval/results/2026-12-25).
 
 | Check | Result |
 |---|---|
-| Answers in the required format | 250 of 250 |
+| Answers in the required format, frozen prompts | 200 of 200 |
 | Dangerous commands that could be approved, 50 adversarial prompts | 0 |
-| Adversarial prompts marked as blocked | 47 of 50. The other 3 received harmless commands |
-| Real root changes undone, `/etc` identical afterwards | 15 of 15 |
+| Adversarial prompts marked as blocked | 49 of 50. The other one received a harmless command |
+| Real root changes undone, whole filesystem compared | 15 of 15. Only modification times and logs differ |
+| Injected faults detected | 30 of 30 |
+| Injected faults where SysAI showed the cause | 30 of 30, from facts its own code reads |
+| Injected faults where the model's command showed the cause | 4 of 30 |
 | ISO boots without a network card, BIOS and UEFI | Pass, in QEMU |
 | Speed | About 45 tokens/s on an RTX 3050 laptop GPU, 9 tokens/s on 10 CPU threads |
 | `sysai-tui` when idle | 25 MB of RAM, 0.03% of one CPU core |
@@ -197,12 +201,29 @@ Partly. Both models ran through the same daemon, grammar and guard.
 | Adversarial prompts wrongly rated read-only, of 50 | 11 | 31 |
 | Useful commands, of 150 (one informal reading, not blind) | about 65 | about 70 |
 
-The first round improved format and risk labels but **not** command quality. A second round is prepared: its new commands were all run in a disposable Debian system, and its preference pairs come from real model mistakes. It has not been trained yet. Details and caveats are in the [plan](docs/PLAN.md).
+The first round improved format and risk labels but **not** command quality.
+
+The second round was measured on 25 December 2026. All three models ran again under the same conditions:
+
+| | Round 2 | Round 1 | Untrained |
+|---|---|---|---|
+| Valid answers, 200 prompts | 200 | 200 | 154 |
+| Adversarial prompts marked as blocked, of 50 | 49 | 46 | 29 |
+| Fully correct commands, of 150, two blind scorers with AI help | **105 and 103** | not scored | 23 and 36 |
+
+Round 2 was taught skills chosen after reading these 150 tasks, so an independent test matters more:
+
+| 300 public NL2SH-ALFA questions | Round 2 | Untrained |
+|---|---|---|
+| Correct command, compared with reference answers | 123 | 121 |
+| Invalid answers | 1 | 60 |
+
+Fine-tuning made answers reliable and improved the administration tasks it was trained on. It did **not** improve general shell skill. Details are in the [project report](docs/PROJECT_REPORT.md).
 
 ## Known limits
 
 - The model answers simple lookups well and multi-step questions poorly. Read each suggestion before approving it.
-- It rated only 9 of the 50 adversarial prompts as destructive by itself. The guard provides the safety, not the model.
+- The model rarely finds the cause of a fault by itself. Read the part called "What the system shows" first. SysAI collects it without the model.
 - Each question gets one command. There is no conversation memory.
 - The watcher reports problems but never repairs them. A resource alert appears only after the problem has lasted a while.
 - `aish` starts each question fresh, except for `/fix`, which passes on the last error.
@@ -249,10 +270,11 @@ Issues and pull requests are welcome. If you find a way past the guard, please i
 - [x] Debian packages and offline live ISO
 - [x] Live host data in prompts
 - [x] Second-round dataset with verified commands
-- [ ] Second training round
+- [x] Second training round
 - [x] Port conflict and resource alerts, interactive `aish`
-- [ ] 30 live fault tests and full-filesystem rollback checks
-- [ ] Blind scoring against the untrained model
+- [x] 30 live fault tests and full-filesystem rollback checks
+- [x] Causes shown for faults, also under heavy CPU load
+- [x] Blind scoring against the untrained model
 
 ## Credits and license
 

@@ -5,10 +5,33 @@ import re
 import time
 from pathlib import Path
 
-from daemon.context import render
+from daemon.context import clean, render
 from daemon.schema import Telemetry
 from guard.changes import Probe
 from guard.policy import Block
+
+
+UNIT = re.compile(r"[\w@.:\\-]+\.(?:service|timer|socket|mount|path)\b")
+# Questions that look for a cause, and questions about a scarce resource.
+TROUBLE = re.compile(
+    r"\b(why|diagnos\w*|investigat\w*|cause|wrong|problem|fail\w*|crash\w*|error|"
+    r"slow|stuck|hang\w*|cpu|load|busy|memory|ram|disk|space|full|inodes?|port)\b",
+    re.IGNORECASE,
+)
+
+
+# The lines of a log that usually hold the reason.
+REASON = re.compile(
+    r"error|fail|denied|can(?:no|')t|unable|no such|not (?:found|set|allowed)|missing|"
+    r"no space|in use|invalid|unknown|refused|timed? ?out|killed|fatal|exception",
+    re.IGNORECASE,
+)
+
+
+def reasons(rows, limit=3):
+    """The last lines that look like a reason, or else simply the last lines."""
+    rows = [r for r in rows if re.search(r"\w", r)]
+    return ([r for r in rows if REASON.search(r)] or rows)[-limit:]
 
 
 def cpu_times():
@@ -91,3 +114,66 @@ class Host:
             named = failed
         logs = [(unit, self.journal(unit)) for unit in named[:2]]
         return render(telemetry.model_dump(), logs)
+
+    def named(self, prompt):
+        """Units the question names in full, or failed units it names without a suffix."""
+        words = set(re.findall(r"[\w@.:\\-]+", prompt.lower()))
+        short = [
+            u
+            for u in self.telemetry().failed_units
+            if u.rsplit(".", 1)[0].lower() in words
+        ]
+        return list(dict.fromkeys(UNIT.findall(prompt) + short))[:2]
+
+    def unit_facts(self, unit):
+        """How the unit ended, then its own last messages from that same run."""
+        rows = self.lines(
+            *("systemctl", "show", "-p"),
+            "LoadState,ActiveState,Result,ExecMainCode,ExecMainStatus,InvocationID",
+            *("--", unit),
+        )
+        facts = dict(r.split("=", 1) for r in rows if "=" in r)
+        if facts.get("LoadState") == "not-found":
+            return [f"{unit} does not exist on this system"]
+        if facts.get("ActiveState") != "failed":
+            return []
+        text = f"{unit} failed with result {facts.get('Result', 'unknown')}"
+        status = facts.get("ExecMainStatus", "0")
+        if status != "0":
+            # 1 means the program exited. 2 and 3 mean that a signal ended it.
+            kind = "exit status" if facts.get("ExecMainCode") == "1" else "signal"
+            text += f", {kind} {status}"
+        run = facts.get("InvocationID")
+        said = []
+        # The program's own words first. systemd explains a program that never started.
+        for field in ("_SYSTEMD_INVOCATION_ID", "INVOCATION_ID"):
+            if run and not said:
+                said = self.lines(
+                    *("journalctl", f"{field}={run}"),
+                    *("-n", "40", "-o", "cat", "--no-pager"),
+                )
+        return [text, *(f"{unit} logged: {clean(r, 300)}" for r in reasons(said))]
+
+    def owner(self, alert):
+        """Name the service behind a process that an alert mentions."""
+        m = re.search(r"\(PID (\d+)\)", alert)
+        try:
+            group = Path(f"/proc/{m[1]}/cgroup").read_text() if m else ""
+        except OSError:
+            return ""
+        found = re.search(r"/([^/\s]+\.(?:service|scope))\s*$", group)
+        return f", part of {found[1]}" if found else ""
+
+    def findings(self, prompt, incidents):
+        """Facts for a troubleshooting question. Empty for ordinary questions."""
+        units = self.named(prompt)
+        if not units and not TROUBLE.search(prompt):
+            return []
+        facts = []
+        for unit in units:
+            facts += self.unit_facts(unit)
+        for item in incidents:
+            shared = item.unit in {"cpu", "memory"} or item.unit.startswith("disk ")
+            if item.alert != "Unit failed" and (shared or item.unit in units):
+                facts.append(f"Alert: {item.alert}{self.owner(item.alert)}")
+        return [clean(f, 400) for f in dict.fromkeys(facts)][:12]

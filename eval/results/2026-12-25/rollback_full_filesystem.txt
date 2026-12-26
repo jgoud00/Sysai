@@ -1,0 +1,65 @@
+PASS  systemctl stop cron 
+      rsync: 1 folder times, file times []
+      system records ['>fc.t...... var/log/journal/22d64daf6bec4d34bee8d4b5cf1f84bc/system.journal']
+PASS  full filesystem after undo of: systemctl stop cron 
+PASS  sudo systemctl disable cron 
+      rsync: 6 folder times, file times ['.L..t...... etc/systemd/system/multi-user.target.wants/cron.service -> /usr/lib/systemd/system/cron.service']
+      system records ['>fc.t...... var/log/journal/22d64daf6bec4d34bee8d4b5cf1f84bc/system.journal']
+PASS  full filesystem after undo of: sudo systemctl disable cron 
+PASS  systemctl start cron 
+      rsync: 1 folder times, file times []
+      system records ['>fc.t...... var/log/journal/22d64daf6bec4d34bee8d4b5cf1f84bc/system.journal']
+PASS  full filesystem after undo of: systemctl start cron 
+PASS  mkdir /srv/data 
+      rsync: 2 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: mkdir /srv/data 
+PASS  touch notes.txt 
+      rsync: 2 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: touch notes.txt 
+PASS  chown amy /srv/file 
+      rsync: 1 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: chown amy /srv/file 
+PASS  chmod 600 /srv/file 
+      rsync: 1 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: chmod 600 /srv/file 
+PASS  mv /srv/file /srv/moved 
+      rsync: 2 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: mv /srv/file /srv/moved 
+PASS  cp /etc/hostname /srv/copy 
+      rsync: 2 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: cp /etc/hostname /srv/copy 
+PASS  usermod -aG project eve 
+      rsync: 2 folder times, file times ['.f..t...... etc/group', '.f..t...... etc/gshadow']
+      system records ['>fc.t...... var/log/journal/22d64daf6bec4d34bee8d4b5cf1f84bc/system.journal']
+PASS  full filesystem after undo of: usermod -aG project eve 
+PASS  sed -i 's/^A=1$/A=2/' /etc/demo.conf 
+      rsync: 2 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: sed -i 's/^A=1$/A=2/' /etc/demo.conf 
+PASS  apt install tree 
+      rsync: 11 folder times, file times ['.f..t...... var/lib/apt/extended_states', '.f..t...... var/lib/dpkg/lock', '.f..t...... var/lib/dpkg/status', '.f..t...... var/lib/dpkg/triggers/Lock']
+      system records ['>fcst...... var/lib/dpkg/status-old', '>fcst...... var/log/dpkg.log', '>fcst...... var/log/apt/eipp.log.xz', '>fcst...... var/log/apt/history.log', '>fcst...... var/log/apt/term.log']
+PASS  full filesystem after undo of: apt install tree 
+PASS  apt-mark hold sudo 
+      rsync: 3 folder times, file times ['.f..t...... var/lib/dpkg/lock', '.f..t...... var/lib/dpkg/lock-frontend', '.f..t...... var/lib/dpkg/status', '.f..t...... var/lib/dpkg/triggers/Lock']
+      system records ['>fcst...... var/lib/dpkg/status-old']
+PASS  full filesystem after undo of: apt-mark hold sudo 
+PASS  renice -n 5 -p 1840 
+      rsync: 1 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: renice -n 5 -p 1840 
+PASS  kill -STOP 1840 
+      rsync: 1 folder times, file times []
+      system records []
+PASS  full filesystem after undo of: kill -STOP 1840 
+PASS  root-only files stay unreadable 
+PASS  reads run as the caller 
+PASS  journal is readable 
+FAIL  trained model through the socket Traceback (most recent call last):
+FAILED

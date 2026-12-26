@@ -6,8 +6,18 @@ import sys
 from daemon.client import SOCKET, RequestError, request
 
 
+def facts(proposal):
+    """Print what sysaid read itself, apart from the model's words."""
+    if proposal.get("findings"):
+        print("What the system shows:")
+        for fact in proposal["findings"]:
+            print("  " + fact)
+        print("\nSuggestion from the model:")
+
+
 def show(proposal):
     a = proposal["response"]
+    facts(proposal)
     print(a["diagnosis"])
     print(f"\n  {a['command']}\n")
     for flag, meaning in a["flags_explained"].items():
@@ -46,6 +56,7 @@ def decide(proposal, path):
 def blocked(proposal):
     if proposal["effective_risk"] != "DESTRUCTIVE":
         return False
+    facts(proposal)
     print("BLOCKED:", proposal.get("reason") or "Policy forbids this action")
     print("Suggested command (not run):", proposal["response"]["command"])
     return True

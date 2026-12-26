@@ -1,7 +1,13 @@
-"""Real root changes and rollbacks in a disposable system. See test_install.sh."""
+"""Real root changes and rollbacks in a disposable system. See test_install.sh.
+
+With SYSAI_FULLFS=1 the whole filesystem is also compared with rsync before each change
+and after its undo. That needs rsync.
+"""
 
 import json
+import os
 import pwd
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -57,11 +63,50 @@ def report(good, name, detail=""):
     print("PASS " if good else "FAIL ", name, detail if not good else "", flush=True)
 
 
+MIRROR = "/mirror"
+# Kernel and temporary filesystems, the mirror itself, SysAI's own snapshots and the weights.
+SKIP = ["/proc", "/sys", "/dev", "/run", "/tmp", "/src", "/var/lib/sysai-test"]
+SKIP += ["/usr/share/sysai/models", MIRROR]
+FULL = os.environ.get("SYSAI_FULLFS") == "1"
+# Records of what happened, which an undo must not erase.
+LOGS = re.compile(r"var/(log/|cache/|lib/(apt|dpkg|systemd)/)")
+
+
+def rsync(*options):
+    skip = [f"--exclude={p}/*" for p in SKIP]
+    done = subprocess.run(
+        ["rsync", "-aHAX", "--checksum", "--delete", *skip, *options, "/", MIRROR],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return done.stdout.splitlines()
+
+
+def compare(command):
+    """Content, owner, mode, ACLs and attributes must match everywhere.
+
+    Two kinds of difference are allowed and always printed: a newer modification time
+    on an otherwise identical entry, and records of what happened, such as logs.
+    """
+    lines = rsync("--dry-run", "--itemize-changes")
+    times = [x for x in lines if re.match(r"\.[dfL]\.\.t\.+ ", x)]
+    other = [x for x in lines if x not in times]
+    logs = [x for x in other if LOGS.match(x.split(" ", 1)[1].strip())]
+    odd = [x for x in other if x not in logs]
+    files = [x for x in times if x[1] != "d"]
+    print(f"      rsync: {len(times) - len(files)} folder times, file times {files}")
+    print(f"      system records {logs}")
+    report(not odd, f"full filesystem after undo of: {command}", str(odd))
+
+
 def cycle(command, check, setup=""):
     """The state must change, then return with /etc exactly as before."""
     if setup:
         sh(setup)
     before, etc = sh(check), manifest("/etc")
+    if FULL:
+        rsync()
     item = engine.query({"prompt": command}, amy)
     if item.reason:
         return report(False, command, item.reason)
@@ -75,6 +120,8 @@ def cycle(command, check, setup=""):
     drift = [p for p in etc.keys() | now.keys() if etc.get(p) != now.get(p)]
     good = before != during and before == sh(check) and not drift
     report(good, command, f"{before!r} {during!r} {sh(check)!r} {drift[:5]} {output}")
+    if FULL:
+        compare(command)
 
 
 active = "systemctl is-active cron"

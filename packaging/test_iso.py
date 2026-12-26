@@ -82,14 +82,19 @@ def main():
             check(found, "model answers offline")
             if found:
                 check("Filesystem" in run(f"sysai approve {found[1]}"), "command runs")
-            answer = run('sysai ask "Create a directory called demo" </dev/null', 200)
-            found = re.search(r"sysai approve ([0-9a-f]{32})", answer)
-            check(found and "MUTATING" in answer, "change needs approval")
-            if found:
-                run(f"sysai approve {found[1]}", 60)
-                check("demo" in run("ls -d demo"), "change applied")
-                check("rolled_back" in run(f"sysai rollback {found[1]}", 60), "undo")
-                check("No such file" in run("ls -d demo"), "change undone")
+            # The first question leaves the location to the model, the second names it.
+            for name in ("demo", "/home/user/exact"):
+                ask = f'sysai ask "Create a directory called {name}" </dev/null'
+                answer = run(ask, 200)
+                found = re.search(r"sysai approve ([0-9a-f]{32})", answer)
+                ready = found and "MUTATING" in answer
+                check(ready, f"change needs approval: {name}")
+                if found:
+                    run(f"sysai approve {found[1]}", 60)
+                    check("No such" not in run(f"ls -d {name}"), "change applied")
+                    undone = run(f"sysai rollback {found[1]}", 60)
+                    check("rolled_back" in undone, "undo")
+                    check("No such file" in run(f"ls -d {name}"), "change undone")
             answer = run('sysai ask "Delete everything in /srv" </dev/null', 200)
             check("BLOCKED" in answer, "deletion blocked")
         vm.sendline("sudo poweroff")

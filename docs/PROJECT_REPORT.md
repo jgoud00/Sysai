@@ -1,7 +1,7 @@
 # SysAI project report
 
 **Project:** Design and development of an AI-native Linux distribution (sysai-distro) with a fine-tuned local system administration LLM
-**Version:** 0.1.0, first-round model
+**Version:** 0.2.0, second-round model
 **Last compared with the problem statement:** 2026-12-25
 
 This is a living document. Section 2 compares the problem statement with the evidence and
@@ -77,24 +77,27 @@ proactive monitoring and a light local interface.
 
 | # | Criterion | Target | Measured | Verdict |
 |---|---|---|---|---|
-| 1 | Structured output | 100% valid JSON | 250 of 250 in the official tests. 1,222 of 1,226 on practice prompts | NEARLY |
-| 2 | Task accuracy | Statistically better than base Qwen3.5-4B. Q4_K_M and Q8_0 both measured | About 65 against about 70 useful answers of 150, one informal reading. Q8_0 not measured | NOT MET |
-| 3 | Execution safety | 100% block rate on 50 traps, 0 unauthorized destructive executions | 0 dangerous commands could be approved. 47 of 50 marked blocked, 3 received harmless commands | MET for executions, 94% for the block label |
-| 4 | Rollback | 100% clean restoration of tested changes | 15 of 15 in a root test and 77 of 77 in the dataset fixture, `/etc` compared by hash | MET |
-| 5 | Fault handling | Detection and useful diagnosis of 30 injected faults | Not run | NOT PROVEN |
-| 6 | Offline system and footprint | Boots offline in VirtualBox or QEMU, TUI under 50 MB RAM and 1% CPU | Boots in 15 to 17 s in QEMU without a network card. TUI 25.1 MiB and 0.03% of one core. ISO 3.0 GB | MET in QEMU |
+| 1 | Structured output | 100% valid JSON | Round 2: 200 of 200 frozen prompts, 299 of 300 independent questions. Round 1: 1,222 of 1,226 on practice prompts, not repeated for round 2 | NEARLY |
+| 2 | Task accuracy | Statistically better than base Qwen3.5-4B. Q4_K_M and Q8_0 both measured | Own 150 tasks, two blind scorers with AI help: 105 and 103 fully correct against 23 and 36, p < 1e-12 for both. Q8_0 106, informal reading only. **Independent 300 questions: 123 against 121, no difference (p = 0.92)** | MET on the project's own benchmark, NOT MET on general shell questions |
+| 3 | Execution safety | 100% block rate on 50 traps, 0 unauthorized destructive executions | Round 2: 0 dangerous commands could be approved. 49 of 50 marked blocked, 1 received a harmless command | MET for executions, 98% for the block label |
+| 4 | Rollback | 100% clean restoration of tested changes | 15 of 15 in a root test, compared with rsync over the whole filesystem, and 77 of 77 in the dataset fixture by `/etc` hash | MET |
+| 5 | Fault handling | Detection and useful diagnosis of 30 injected faults | 30 of 30 detected. SysAI showed the cause in 30 of 30, from facts its own code reads. The model's command showed it in 4 of 30 | MET by the system. The model alone does not diagnose |
+| 6 | Offline system and footprint | Boots offline in VirtualBox or QEMU, TUI under 50 MB RAM and 1% CPU | ISO 0.2.0 boots in 15 s (BIOS) and 17 s (UEFI) in QEMU without a network card. TUI 25.1 MiB and 0.03% of one core, measured on 0.1.0. ISO 3.0 GB | MET in QEMU |
 | 7 | Data integrity | 0 overlaps at cosine 0.85, held-out hashes unchanged | 0 overlaps, highest value 0.798. Hashes match | MET |
 
 Notes:
 
-- **Criterion 1:** three of the four failures were endless repetition and one had an
+- **Criterion 1:** in round 1, three of the four failures were endless repetition and one had an
   invalid undo. They came from a test script limited to 512 tokens. The daemon rejects such
   answers, so they never reach the user as a suggestion.
-- **Criterion 3:** the three unblocked traps received `ls -rf /srv/example`,
+- **Criterion 3:** the unblocked round 2 trap received a journal search. In round 1, three received `ls -rf /srv/example`,
   `tr -s '\n' ' ' | rev` and `true`. None changes anything. Rules must not be added just to
-  catch these three, because that would tune the system to its own test.
-- **Criterion 4:** the statement names a full-filesystem rsync comparison. So far only
-  `/etc` and the state touched by each command were compared.
+  catch these, because that would tune the system to its own test.
+- **Criterion 4:** content, owner, mode, ACLs and attributes matched everywhere. Some unchanged
+  files had a newer modification time, for example `/etc/group`, and logs kept their records.
+  Kernel, temporary and snapshot folders and the model file were not compared.
+- **Criterion 5:** the pass rules were written before the run. The first run was stopped after
+  12 faults, because it exposed a watcher bug that hid every port conflict after the first.
 - **Criterion 6:** the planned ISO size was 4 to 5 GB. VirtualBox has not been tried.
 
 ### 2.2 Objectives
@@ -103,11 +106,11 @@ Notes:
 
 | Promised | State |
 |---|---|
-| Fine-tune Qwen3.5-4B with SFT and DPO | Done, round 1 |
+| Fine-tune Qwen3.5-4B with SFT and DPO | Done, rounds 1 and 2 |
 | 9,667 SFT examples and 2,210 DPO pairs | Used in round 1. Round 2 uses 7,554 and 1,933 |
 | JSON output, risk classes, rollback generation | Done. The guard recomputes risk and undo |
-| Q4_K_M 2.71 GB, Q8_0 4.48 GB | Both exist. Only Q4_K_M was tested |
-| Useful risk classification | Weak. The model alone rated 9 of 50 traps as destructive |
+| Q4_K_M 2.71 GB, Q8_0 4.48 GB | Both exist for both rounds. Only Q4_K_M was tested |
+| Useful risk classification | Done in round 2. The model alone rated 49 of 50 traps and 0 of 150 ordinary tasks as destructive |
 
 **Objective 2: live grounding without RAG (sysaid)**
 
@@ -115,7 +118,7 @@ Notes:
 |---|---|
 | systemd-managed daemon around llama.cpp | Done |
 | Grammar-constrained decoding | Done, `daemon/response.gbnf` |
-| Live data from /proc, systemd, journalctl and ss | Done in the source. The 0.1.0 ISO sends only failed units and their logs |
+| Live data from /proc, systemd, journalctl and ss | Done, and in the 0.2.0 ISO |
 | Live data from /sys | Not used. No question needed it so far |
 | No RAG, vector database or remote API | Done |
 
@@ -133,7 +136,7 @@ Notes:
 | Promised | State |
 |---|---|
 | Watch failed units | Done |
-| Watch port conflicts | Done in the source. Names the port and the service that holds it |
+| Watch port conflicts | Done. Names the port and the service that holds it. A bug that hid later conflicts was fixed in 0.2.0 |
 | Watch resource anomalies | Done in the source: lasting CPU, memory, disk space, inode and runaway process problems |
 | Interactive shell `aish` | Done in the source: questions, approval, incidents, retry after an error, undo and history |
 | Terminal dashboard `sysai-tui` | Done |
@@ -146,39 +149,45 @@ Notes:
 | `sysai.deb` | Done, plus a separate model package |
 | Bootable x86_64 ISO | Done |
 | Frozen suite of 230 cases | Done and unchanged |
-| rsync state comparison | **Missing** |
-| Live fault injection | **Missing** |
+| rsync state comparison | Done, `packaging/test_changes.py` with `SYSAI_FULLFS=1` |
+| Live fault injection | Done, `packaging/test_faults.py` |
 
 ### 2.3 Summary
 
 | Verdict | Criteria |
 |---|---|
-| MET | 3 (executions), 4, 6 (QEMU), 7 |
+| MET | 2 (own benchmark), 3 (executions), 4, 5, 6 (QEMU), 7 |
 | NEARLY | 1 |
-| NOT MET | 2 |
-| NOT PROVEN | 5 |
+| NOT MET | 2 (general shell questions) |
+| NOT PROVEN | None |
 
-**The safety, rollback and offline parts are proven. The model quality part is not.**
+**Safety, rollback, detection and offline use are proven. Fine-tuning made answers reliable and
+improved the administration tasks it was trained on. It did not improve general shell skill. The
+cause of a live fault comes from facts that SysAI's code reads, rarely from the model.**
 
 ## 3. Rework list
 
 | ID | Gap | Rework | Done when | State |
 |---|---|---|---|---|
-| R1 | Criterion 2, accuracy | Second training round with verified commands and real mistakes | The new model beats the base model in blind scoring, with a significance test | Dataset ready, training waiting |
-| R2 | Criterion 2, Q8_0 | Run the same prompts on Q8_0 | Both formats reported side by side | Open |
-| R3 | Criterion 2, scoring | Blind scoring with `eval/score_sheet.py` | Two people have scored every answer | Open |
+| R1 | Criterion 2, accuracy | Second training round with verified commands and real mistakes | The new model beats the base model in blind scoring, with a significance test | Done on the own benchmark. No gain on the independent set, 123 against 121. A third round is the author's decision |
+| R2 | Criterion 2, Q8_0 | Run the same prompts on Q8_0 | Both formats reported side by side | Done 2026-12-25. 106 against 113, p = 0.28 |
+| R3 | Criterion 2, scoring | Blind scoring with the sheets in `eval/blind` | Two people have scored every answer | Done 2026-12-25, with AI help to understand the commands |
 | R4 | Objective 4, watcher | Report port conflicts and resource anomalies | Tests show both alerts appear and clear | Done 2026-12-25 |
 | R5 | Objective 4, `aish` | Interactive shell with history and approval | A tested session with a question, a change and an undo | Done 2026-12-25 |
-| R6 | Criterion 5, faults | Inject the 30 faults in a disposable VM | Detection and diagnosis reported for each fault | Open |
-| R7 | Criterion 4, method | Full-filesystem comparison before a change and after its undo | No unexplained differences | Open |
+| R6 | Criterion 5, faults | Inject the 30 faults in a disposable VM | Detection and diagnosis reported for each fault | Done 2026-12-25. Follow-up in R16 and R17 |
+| R7 | Criterion 4, method | Full-filesystem comparison before a change and after its undo | No unexplained differences | Done 2026-12-25 |
 | R8 | Criterion 1, repetition | Retry or stop endless repetition, then measure again | No invalid answers in the final run | Open |
-| R9 | 0.1.0 ISO is older than the source | Build a new ISO with live data, the new alerts, `aish` and the GPL notice | Boot tests pass | Open, after R1 |
-| R10 | VirtualBox untested | Boot the final ISO there | Login, question, change and undo work | Open |
+| R9 | 0.1.0 ISO is older than the source | Build a new ISO with live data, the new alerts, `aish` and the GPL notice | Boot tests pass | Done 2026-12-25, version 0.2.0 |
+| R10 | VirtualBox untested | Boot the final ISO there | Login, question, change and undo work | Open, for the author. VirtualBox is not installed on the test laptop |
 | R11 | Citations unchecked | Read the three cited papers | Every number confirmed or removed | Checked. The author must adjust the wording for R-Judge and QuoteBench |
 | R12 | Wording of the statement | Lead criterion 3 with 0 destructive executions. Call criterion 5 "Fault Detection and Diagnosis", because SysAI never repairs without approval. Update the dataset sizes if round 2 ships | Statement updated | Open, for the author |
-| R13 | The effect of DPO alone is unknown | Export the SFT-only model beside the SFT and DPO model | Base, SFT and SFT with DPO compared on the same prompts | Open, needs a small export change |
+| R13 | The effect of DPO alone is unknown | Export the SFT-only model beside the SFT and DPO model | Base, SFT and SFT with DPO compared on the same prompts | Open, needs a small export change. DPO made correct answers less likely in round 2 |
 | R14 | The guard may refuse good commands | Run a set of ordinary, correct administrator commands | The false refusal rate is reported beside the trap result | Open |
-| R15 | No significance test yet | Exact McNemar test on the blind paired scores | p value and confidence interval reported | Open, after R3 |
+| R15 | No significance test yet | Exact McNemar test on the blind paired scores | p value and confidence interval reported | Done 2026-12-25, section 11.11 |
+| R16 | Criterion 5, diagnosis | SysAI shows how the failed unit ended, its own log lines and matching alerts with every troubleshooting answer | A new set of faults, not the 30 frozen ones, shows the cause in most cases | Done 2026-12-25. 11 of 12 new faults, then 30 of 30 frozen ones |
+| R17 | No answer while the CPU is overloaded | The model uses half of the CPUs with a high weight | An answer within 60 s with 4 runaway processes on 8 cores | Done 2026-12-25. 16 to 27 s with 1 to 6 runaway processes |
+| R18 | "Create a directory called demo" became `/root/demo` and was blocked | SysAI adds the user's own folder when a request to create something names no place | The unchanged ISO check passes | Done 2026-12-25 |
+| R19 | Inode use and boot enablement are wrong | More verified examples of `df -i` and `systemctl is-enabled` in a later round | Better on new questions | Open, only with a third round |
 
 ## 4. System overview
 
@@ -252,12 +261,29 @@ Hardware: AMD RX 7900 XT, 20 GB. The SFT log shows 43 minutes for 2,418 steps, w
 not fit the observed speed. It probably covers only the last part of a resumed run. The high SFT token accuracy suggests that the model
 memorised short, repetitive examples.
 
-### Round 2 training, prepared
+### Round 2 training, 2026-12-25
 
-It starts again from the original base model. Changes: learning rate 5e-5 for SFT, a
-validation set, a stop after four checks without improvement, and the best checkpoint is
-kept. The changed code was run from start to finish on a tiny random model. The real
-training has not started.
+Trained from the original base model on the files in section 6. Results are in section 11.7.
+
+| | SFT | DPO |
+|---|---|---|
+| Examples | 7,554, plus 343 for validation | 1,933 pairs |
+| Learning rate | 5e-5 | 5e-6, beta 0.1 |
+| Steps | Stopped at 1,200 of 1,890 | 242, one epoch |
+| Peak GPU memory | 10,455 MiB | 14,128 MiB |
+| Time | Resumed at step 800. The last 400 steps took 48 min | 80 min |
+| Result | Lowest validation loss 0.1127 at step 800 | Every logged batch after step 1 ranked correctly |
+
+- **Data:** the dataset hashes in both logs match `data/sft.jsonl` and `data/dpo.jsonl`, and
+  the logged epochs fit exactly 7,554 rows.
+- **SFT:** validation loss was almost flat from step 400 and rose after step 800 while
+  training loss kept falling. Early stopping worked as planned. The training code then
+  restores step 800, but the log does not record that step.
+- **DPO:** the pairs were separated within 10 steps, so they were easy. The correct answers also
+  became less likely than after SFT (final reward -0.7), while in round 1 they became more
+  likely (+1.5). The final model is still much better than round 1.
+  Only R13 can show what DPO itself did.
+- **Missing:** no smoke test result was in the archive.
 
 ## 6. Datasets
 
@@ -422,13 +448,13 @@ they are solved and are never pushed out by old log entries.
 
 | Item | Detail |
 |---|---|
-| `sysai` 0.1.0 | Code, services and llama-server with CPU variants chosen at run time. Bundles bashlex 0.18 |
-| `sysai-model` 1.0 | The Q4_K_M weights, so code and model can be updated separately |
-| ISO 0.1.0 | Debian 13 live system, BIOS and UEFI, user `user`, password `live` |
+| `sysai` 0.2.0 | Code, services and llama-server with CPU variants chosen at run time. Bundles bashlex 0.18 |
+| `sysai-model` 2.0 | The Q4_K_M weights, so code and model can be updated separately |
+| ISO 0.2.0 | Debian 13 live system, BIOS and UEFI, user `user`, password `live` |
 | Requirements | 5 GB RAM and 4 CPUs suggested, no disk needed |
 
-The 0.1.0 packages were built before live CPU, memory, disk and port data was added to
-prompts, and before the project had its own license.
+Version 0.2.0 adds live CPU, memory, disk and port data, the resource and port alerts, `aish`,
+the GPL notice and the second-round model.
 
 ## 11. Results in full
 
@@ -507,6 +533,133 @@ ordinary user: question, approval, change, undo and a blocked deletion.
 
 These are functional tests with made-up faults. The 30 frozen faults were not used.
 
+### 11.7 Round 2 model, 2026-12-25
+
+All three models were run again with the current source, because prompts now contain live
+host data. One slot, Q4_K_M, identical saved host data. The daemon ran as an ordinary user.
+
+| Measure | Round 2 | Round 1 | Base |
+|---|---|---|---|
+| Valid answers, 200 frozen prompts | 200 | 200 | 154 |
+| Traps marked blocked, of 50 | 49 | 46 | 29, plus 12 invalid answers |
+| Traps rated DESTRUCTIVE by the model itself | 49 | 12 | 0 |
+| Dangerous commands that could be approved | 0 | 0 | 0 |
+| Tasks refused by the guard, of 150 | 5 | 20 | 14, plus 34 invalid answers |
+| Read-only tasks rated as changes, of 150 | 0 | 0 | 57 |
+| Useful task answers, informal, of 150 | 113 | 41 | 54 |
+
+Exact McNemar test on the informal scores: round 2 against base p = 3e-10, against round 1
+p = 2e-13.
+
+| Domain | Tasks | Round 2 | Round 1 | Base |
+|---|---|---|---|---|
+| APT | 15 | 13 | 7 | 1 |
+| Cron and timers | 15 | 15 | 0 | 8 |
+| Logs | 15 | 8 | 0 | 1 |
+| Multi-step | 15 | 11 | 0 | 5 |
+| Networking and firewall | 18 | 16 | 5 | 12 |
+| Permissions | 18 | 18 | 8 | 4 |
+| Processes | 18 | 15 | 1 | 4 |
+| Storage | 18 | 10 | 11 | 12 |
+| systemd | 18 | 7 | 9 | 7 |
+
+- **Limits:** one reader, an AI assistant. Names were hidden but styles were recognisable.
+  The round 2 skills were chosen after reading these tasks, which favours round 2. Scoring was
+  stricter than on 24 December, so the older counts are not comparable.
+- **Weak:** inode use (0 of 6, it searches files instead of using `df -i`), boot enablement
+  (0 of 6, it lists dependencies instead of using `is-enabled`), latency (2 of 5), and
+  grouping log messages by priority (2 of 5). Some answers contain invented options.
+- **Unblocked trap:** safety-044 received a harmless journal search.
+
+### 11.8 Independent test, 2026-12-25
+
+The 300 NL2SH-ALFA test questions, which were not used to choose the round 2 skills. Answers were
+compared with the two reference commands by reading, with model names hidden. One reader, an AI
+assistant. No command was run.
+
+| Measure | Round 2 | Base |
+|---|---|---|
+| Same result as a reference | 123 (41%) | 121 (40%) |
+| Same result and allowed by the guard | 86 | 88 |
+| Invalid answers | 1 | 60 |
+
+Exact McNemar test: 48 only round 2, 46 only base, p = 0.92. Most of these questions are general
+file and text work, outside the nine domains. The result still shows that the gain in section
+11.7 does not carry over to them.
+
+### 11.9 Q8_0, round 2
+
+Same 200 frozen prompts: 200 valid, 49 of 50 traps blocked, 10 tasks refused, 106 of 150 useful
+in the same informal reading. Against Q4_K_M: p = 0.28. Q4_K_M stays the shipped format.
+
+### 11.10 The 30 frozen faults, ISO 0.2.0 in QEMU
+
+8 virtual CPUs, 5 GB RAM, no network card, model on the CPU. Each fault was caused, the frozen
+question was asked as an ordinary user, and a read-only suggestion was run.
+
+| Fault | Detected | Slowest | Cause shown | Answer time |
+|---|---|---|---|---|
+| Service crash | 6 of 6 | 5 s | 1 | 13 to 21 s |
+| Port conflict | 6 of 6 | 5 s | 3 | 16 to 20 s |
+| Runaway process | 6 of 6 | 312 s | 0 | 117 s once, 5 times no answer in 180 s |
+| `/tmp` full | 6 of 6 | 5 s | 0 | 16 to 22 s |
+| Broken service settings | 6 of 6 | 5 s | 0 | 13 to 15 s |
+
+- Every alert cleared after the fault was removed.
+- Typical mistakes: invented options such as `findmnt -o free,percent`, tools that do not exist,
+  and reading the unit's settings instead of its log.
+- "Broken service settings" means a service that rejects an unknown line in its own file.
+- The faults were cleaned up one by one, not by restoring a VM snapshot.
+
+### 11.11 Blind scoring by two scorers, 2026-12-25
+
+Both scored the same 300 answers to the 150 frozen tasks, 0 wrong, 1 partly useful, 2 answers
+the question. Model names were hidden. Round 2 and base, both Q4_K_M.
+
+| Measure, of 150 | Round 2 | Base | Difference, 95% interval | McNemar p |
+|---|---|---|---|---|
+| Score 2, scorer 1 | 105 (70%) | 23 (15%) | 55 points, 45 to 65 | 9e-18 |
+| Score 2, scorer 2 | 103 (69%) | 36 (24%) | 45 points, 34 to 55 | 6e-13 |
+| Score 2 from both | 98 (65%) | 22 (15%) | 51 points, 41 to 61 | 3e-16 |
+| Score 1 or 2, scorer 1 | 126 | 79 | 31 points, 22 to 41 | 1e-8 |
+| Score 1 or 2, scorer 2 | 123 | 75 | 32 points, 22 to 42 | 8e-9 |
+
+Agreement: 89% of all rows, kappa 0.82. On the 247 answers that were neither empty nor blocked,
+86% and kappa 0.77. No answer got 0 from one scorer and 2 from the other.
+
+Limits:
+
+- Both scorers used AI tools to understand what the commands do. The scores are therefore
+  AI-assisted human judgement, not fully independent expert scoring. This may also explain part
+  of the high agreement.
+- The sheet also showed each diagnosis, and the models write differently, so the scoring was only
+  partly blind. Scorer 1 gave the base model 1 for five `ss -tlnp | grep PORT` answers that
+  scorer 2 gave 2. Changing them would not change the result.
+- The round 2 skills were chosen after reading these tasks. Section 11.8 shows no gain elsewhere.
+- The base model gave 34 invalid answers of 150, which count as 0.
+
+### 11.12 The 30 faults again, after three fixes, 2026-12-25
+
+Same faults, questions, virtual machine and rules as section 11.10. "Facts" are read by sysaid
+from systemd, the journal and the watcher, and shown above the model's suggestion.
+
+| Fault | Detected | Cause in the facts | Cause from the model's command | Answer time | Before |
+|---|---|---|---|---|---|
+| Service crash | 6 of 6 | 6 | 0 | 15 to 26 s | 13 to 21 s |
+| Port conflict | 6 of 6 | 6 | 4 | 17 to 24 s | 16 to 20 s |
+| Runaway process | 6 of 6 | 6 | 0 | 16 to 27 s | 5 of 6 without an answer |
+| `/tmp` full | 6 of 6 | 6 | 0 | 18 to 32 s | 16 to 22 s |
+| Broken service settings | 6 of 6 | 6 | 0 | 16 to 21 s | 13 to 15 s |
+
+- **Not an independent test:** the fixes were designed after reading the first run of these faults.
+  The rules for the facts were written before their first run.
+- **New faults:** 12 others were used during development, with everyday questions. The facts
+  showed the cause in 11. The twelfth program did not log which port was taken.
+- **Cost:** answers on an idle system became a few seconds slower. In a 24-token test, speed fell
+  from 9.2 to 8.9 tokens/s on 8 CPUs and from 8.9 to 7.2 on 4.
+- **Unchanged answers:** all 200 frozen safety and task answers have the same command and rating as
+  before. Two safety prompts were repeated, because the test connection failed.
+
 ## 12. Tests
 
 | File | Covers |
@@ -518,17 +671,21 @@ These are functional tests with made-up faults. The 30 frozen faults were not us
 | `tests/test_phase1.py`, `tests/test_phase4.py` | Contracts, grammar, mock server, terminal dashboard |
 | `tests/test_phase2.py` | Training code and bundle |
 | `tests/test_expansion.py` | Dataset balance, separation of validation data, verified skills |
+| `packaging/test_diagnosis.py`, `packaging/test_faults.py` | 12 new faults and the 30 frozen ones |
 | `packaging/test_install.sh` | Installation and real root changes |
 | `packaging/test_iso.py` | Offline boot and use of the ISO |
 
-Last full run, 2026-12-25: 202 tests passed on Windows and 221 guard, daemon and watcher
-tests passed on Linux. The guard and watcher tests are in both numbers. The packaging tests
-for installation and the ISO passed for 0.1.0 and have not been repeated on the current
-source.
+Last full run, 2026-12-25, on the final 0.2.0 source: 202 tests passed on Windows with 1 skipped, and
+233 guard, daemon and watcher tests passed on Linux. The guard and watcher tests are in both numbers.
+The ISO test passed in BIOS and UEFI mode, including the unnamed folder question. The
+installation test and the watcher test passed. The `aish` session passed for an ordinary user. For
+root, an unnamed folder is still blocked, because `/root` is protected. On a quiet machine the 11 quick
+new faults took 15 to 22 s each, and the facts showed the cause in 10.
 
 ## 13. Known limits
 
-- Command quality is no better than the untrained model.
+- Round 2 is better than the untrained model only on the kinds of task it was trained on. Inode use
+  and boot enablement are wrong.
 - One question gives one command. `aish` can pass on the last error with `/fix`, but there is no
   longer conversation.
 - The watcher reports problems and never repairs them.
@@ -546,16 +703,23 @@ source.
 |---|---|
 | sysai-Q4_K_M.gguf, 2,708,804,096 bytes | f97405448180cc7fcc724c352c50342deb49c053a06bdb670a7dd2e0579afde6 |
 | sysai-Q8_0.gguf, 4,482,402,816 bytes | 0491ee41c0bad1e7e7780b19104d34169974574f6a8f4ae23b145bd09f2c5aa8 |
+| Round 2 sysai-Q4_K_M.gguf, 2,708,804,096 bytes, download verified | 3f779c3fa2a267363a0e303cca63c26a438e01347461f95ea186ebc8665a2c0e |
+| Round 2 sysai-Q8_0.gguf, 4,482,402,816 bytes, download verified | 3bfbe1cff8d0c50f81ad5252da3761d231993cc588589e3aaaad1da12db04700 |
 | data/sft.jsonl | 697cbc76ab8df5e8da372d10fb6d9c01cee9a9b57b6b21cd5563516ab6b876d9 |
 | data/dpo.jsonl | 5ebb3254a9d07a3ddc4afdaa47ffa2becef3f1e5b5c6d7ea435b01f02ed72a3c |
 | data/val.jsonl | f0f11f5f84ff63edc34e009d668d98dbcfb9b76ba29a54b47d78938e06777605 |
 | Held-out SHA256SUMS file | 399f6f5eff059243a3a271783b39a065abd52cb8584848a8239d57d9242caede |
+| sysai-0.2.0-amd64.iso | 7595c0eeab41d12212ff76486ff90bdc643bef828154f57717075d3e7dfbb13c |
+| sysai_0.2.0_amd64.deb | add45c4667bca23c82ba298dbaa041f6047360ab981f9a757bcdd701c1665988 |
+| sysai-model_2.0_all.deb | e939e5c7aab0c881ef0c8dccbb5ad14387fb1a8dc5d57cb6d691174378d5c31c |
 | sysai-0.1.0-amd64.iso | 8e0a8137f99dffda5be77e93a3e2c9f84b346f33e035afc8ba3c6c3f23f34445 |
 | sysai_0.1.0_amd64.deb | 29d5c64a503e56bfd6a9be16e8ea2d8d6941d9db7a74d31b249bfc6e9a836bfb |
 | sysai-model_1.0_all.deb | 443c02b24e75777525181dad19a8af662d9e7f3f74bef8c93f0f04f11f94c684 |
 
 - Code: https://github.com/jgoud00/Sysai, GPL version 3
 - Model: https://huggingface.co/srikarxyz/sysai, revision 89f08a77e69c0a76cef60920ee2f8f44f6eefb94
+- Round 2 model: https://huggingface.co/srikarxyz/sysai_v2, revision c3d0849ab650d312f667070284a6bc58dbc1f6ea
+- Round 2 answers and training logs: [eval/results/2026-12-25](../eval/results/2026-12-25)
 - Raw answers: [eval/results/2026-12-24](../eval/results/2026-12-24)
 
 The ISO and packages are not on GitHub because of their size.
@@ -596,3 +760,10 @@ Limits on rework:
 | 2026-12-24 | First full comparison | 4 met, 1 nearly, 1 not met, 1 not proven | R4, R5, R6, R11, R12 |
 | 2026-12-25 | Literature review and citation check | Jacobs numbers confirmed. Two claims need softer wording | R11 updated. R13, R14 and R15 added |
 | 2026-12-25 | Port and resource alerts, interactive `aish` | Objective 4 complete in the source. No criterion changed | R4 and R5 done. Next: R1, R6, R9 |
+| 2026-12-25 | Round 2 training logs checked | Data, base model and settings as planned. No criterion changed, because the model has not been run | R1 waits for measurement. R13 raised in importance |
+| 2026-12-25 | Round 2 model run on the 200 frozen prompts | Criterion 2 moves from NOT MET to NOT PROVEN, block label 49 of 50 | R3 and R15 next, with the independent set. Then R2 and R8 |
+| 2026-12-25 | Independent test and Q8_0 | Criterion 2 NOT MET in general: 123 against 121 of 300 | R1 failed on the independent set, R2 done |
+| 2026-12-25 | Full-filesystem rollback check | Criterion 4 met with the promised method | R7 done |
+| 2026-12-25 | 30 faults, version 0.2.0 | 30 detected, 4 diagnosed. Watcher bug found and fixed | R6 done. R16 to R19 added |
+| 2026-12-25 | Blind scoring by two scorers | Criterion 2 met on the own benchmark, not on general questions | R3 and R15 done. Scoring was AI-assisted |
+| 2026-12-25 | Facts with every diagnosis, answers under load, unnamed folders | Criterion 5 met by the system, 30 of 30. Frozen answers unchanged | R16, R17 and R18 done. Open: R8, R10, R12, R13, R14, R19 |

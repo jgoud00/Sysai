@@ -1,0 +1,50 @@
+PASS  orders      22.8 s | 'journalctl -b -u orders.service -p err -n 20 --no-pager; journalctl -b -u orders.socket -p'
+        orders.service failed with result exit-code, exit status 1
+        orders.service logged: DB_URL is not set
+PASS  invoice     20.4 s | 'journalctl -u invoice.service -k -b --No-Pager'
+        invoice.service failed with result signal, signal 11
+        invoice.service logged: invoice.service: Main process exited, code=killed, status=11/SEGV
+        invoice.service logged: invoice.service: Failed with result 'signal'.
+PASS  gallery     24.2 s | 'journalctl -b -u gallery.service -p err -n 20 --no-pager; journalctl -b -u gallery.require'
+        gallery.service failed with result exit-code, exit status 203
+        gallery.service logged: gallery.service: Unable to locate executable '/opt/gallery/bin/server': No such file or directory
+        gallery.service logged: gallery.service: Failed at step EXEC spawning /opt/gallery/bin/server: No such file or directory
+PASS  billing     26.8 s | "journalctl -u billing.service -l --no-pager | grep -E 'Failed|Restarting|user.*Failed' | t"
+        billing.service failed with result exit-code, exit status 217
+        billing.service logged: billing.service: Failed to determine user credentials: No such process
+        billing.service logged: billing.service: Failed at step USER spawning /usr/bin/true: No such process
+PASS  search      19.4 s | 'journalctl -u search.service -p err -n 20 --no-pager'
+        search.service failed with result exit-code, exit status 200
+        search.service logged: search.service: Changing to the requested working directory failed: No such file or directory
+        search.service logged: search.service: Failed at step CHDIR spawning /usr/bin/true: No such file or directory
+PASS  mailer      18.5 s | 'systemctl show mailer.service -p Result,ExecMainStatus'
+        mailer.service failed with result exit-code, exit status 1
+        mailer.service logged: PermissionError: [Errno 13] Permission denied: '/etc/shadow'
+PASS  parser     180.3 s | 'Model server is unavailable or still loading\nWhat the system shows:\n  parser.service faile'
+        Model server is unavailable or still loading
+        What the system shows:
+          parser.service failed with result exit-code, exit status 1
+          parser.service logged: json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+PASS  slowstart  147.6 s | 'journalctl -b -u slowstart -p err -n 20 --no-pager; systemctl show -p ExecMain slowstart'
+        slowstart.service failed with result timeout, signal 15
+        slowstart.service logged: slowstart.service: start operation timed out. Terminating.
+        slowstart.service logged: slowstart.service: Failed with result 'timeout'.
+        slowstart.service logged: Failed to start slowstart.service.
+FAIL  chat        21.4 s | "ss -ltnp 'sport = :9310'"
+        chat.service failed with result exit-code, exit status 1
+        chat.service logged: OSError: [Errno 98] Address already in use
+        Alert: Its port is already in use
+PASS  archive     30.4 s | 'journalctl -u archive.service -p err -n 20 --no-pager; journalctl -u archive.service -p wa'
+        archive.service failed with result exit-code, exit status 1
+        archive.service logged: dd: error writing '/srv/box/data': No space left on device
+        Alert: /srv/box is over 90% full
+PASS  box         34.9 s | "df -hT /dev/* | grep -vE ' (file|tmp|dev|proc|sys|run)$'"
+        Alert: /srv/box is over 90% full
+PASS  miner       24.7 s | "cat /proc/pressure/cpu /proc/pressure/io /proc/pressure/memory; ss -s | grep -E 'Retrans|d"
+        Alert: python3 (PID 5588) has kept a full CPU core busy for 5 minutes, part of busy-2.service
+        Alert: python3 (PID 5585) has kept a full CPU core busy for 5 minutes, part of busy-1.service
+        Alert: python3 (PID 5582) has kept a full CPU core busy for 5 minutes, part of busy-0.service
+        Alert: python3 (PID 5579) has kept a full CPU core busy for 5 minutes, part of miner.service
+        Alert: /srv/box is over 90% full
+{"faults": 12, "cause_shown_by_sysai": 11, "model_answered": 11, "cause_shown_by_the_models_command": 1, "slowest_s": 180.3}
+FAILED

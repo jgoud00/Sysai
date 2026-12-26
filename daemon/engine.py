@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
+from daemon.inference import ModelError
 from daemon.schema import (
     Decision,
     Health,
@@ -25,6 +26,24 @@ EXPIRY = 900
 PENDING = 200
 READ_TIMEOUT = 60
 CHANGE_TIMEOUT = 600
+
+
+# "Create a folder called demo" names no place, so the model has to guess one.
+CREATE = re.compile(
+    r"\b(create|make|add|new)\b.*\b(folder|directory|dir|file)\b", re.IGNORECASE
+)
+PLACE = re.compile(
+    r"[/~\n]|\b(in|inside|into|under|within|at|on|from|here|home)\b", re.IGNORECASE
+)
+
+
+def located(prompt, home):
+    """Add the user's own folder to a request that creates something somewhere."""
+    if not CREATE.search(prompt) or PLACE.search(prompt):
+        return prompt
+    if not re.fullmatch(r"/home/[\w.-]+", home):
+        return prompt
+    return f"{prompt.strip().rstrip('.!?')} in {home}"
 
 
 class Refused(Exception):
@@ -77,7 +96,15 @@ class Engine:
     def query(self, body, caller):
         query = Query.model_validate(body)
         evidence = self.host.describe(query.prompt)
-        answer = self.model.ask(query.prompt, query.stderr, evidence)
+        findings = self.host.findings(query.prompt, self.incident_feed.read())
+        try:
+            question = located(query.prompt, caller.home)
+            answer = self.model.ask(question, query.stderr, evidence)
+        except ModelError as e:
+            if not findings:
+                raise
+            facts = "\n  ".join(findings)
+            raise ModelError(f"{e}\nWhat the system shows:\n  {facts}") from e
         id = uuid4().hex
         plan = reason = None
         if answer.risk_level == Risk.DESTRUCTIVE:
@@ -98,7 +125,13 @@ class Engine:
                     "rollback_command": plan.undo,
                 }
             )
-        proposal = Proposal(id=id, response=answer, effective_risk=risk, reason=reason)
+        proposal = Proposal(
+            id=id,
+            response=answer,
+            effective_risk=risk,
+            reason=reason,
+            findings=findings,
+        )
         now = time.monotonic()
         with self.lock:
             self.blocked += risk == Risk.DESTRUCTIVE

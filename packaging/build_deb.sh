@@ -97,8 +97,8 @@ Description: offline Linux administration assistant
 C
 dpkg-deb --root-owner-group -Zxz --build "$root" "dist/sysai_${version}_amd64.deb"
 
-model=models/sysai-Q4_K_M.gguf
-want=f97405448180cc7fcc724c352c50342deb49c053a06bdb670a7dd2e0579afde6
+model=models/round2/sysai-Q4_K_M.gguf
+want=3f779c3fa2a267363a0e303cca63c26a438e01347461f95ea186ebc8665a2c0e
 if [ "${SKIP_MODEL:-0}" = 1 ]; then exit 0; fi
 root=$work/model-deb
 rm -rf "$root"
@@ -111,7 +111,7 @@ put packaging/debian/model.postinst "$root/DEBIAN/postinst"
 finish "$root"
 cat > "$root/DEBIAN/control" <<C
 Package: sysai-model
-Version: 1.0
+Version: 2.0
 Architecture: all
 Maintainer: SysAI Project <root@localhost>
 Section: admin
@@ -122,5 +122,5 @@ Description: language model weights for sysai
  Qwen3.5-4B fine-tuned for Debian administration, quantized to Q4_K_M.
 C
 # Weights do not compress.
-dpkg-deb --root-owner-group -Znone --build "$root" dist/sysai-model_1.0_all.deb
+dpkg-deb --root-owner-group -Znone --build "$root" dist/sysai-model_2.0_all.deb
 rm -rf "$root"
